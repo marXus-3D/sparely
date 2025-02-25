@@ -1,10 +1,215 @@
-"use client";
-
+import Link from "next/link"
+import Image from "next/image"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Card, CardContent } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { ArrowRight, Car, CheckCircle, ChevronRight, Package, Search, ShieldCheck, Truck } from "lucide-react"
 
 export default function Home() {
   return (
-    <main>
-      
+    <main className="flex-1 flex flex-col items-center justify-center">
+      {/* Hero Section */}
+      <section className="relative">
+        <div className="absolute inset-0 bg-gradient-to-r from-primary to-primary/90 mix-blend-multiply" />
+        <div className="container relative flex min-h-[500px] flex-col items-center justify-center space-y-8 py-24 text-center text-white">
+          <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl">
+            Find the Right Parts for Your Vehicle
+          </h1>
+          <p className="mx-auto max-w-[600px] text-lg text-white/90 md:text-xl">
+            Over 100,000 genuine spare parts for all major vehicle brands. Fast delivery and expert support.
+          </p>
+          <form className="flex w-full max-w-lg gap-2 p-1">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search parts by name, brand, or model..."
+                className="w-full bg-white pl-9 text-black"
+              />
+            </div>
+            <Button size="lg" variant={"secondary"}>
+              Search
+            </Button>
+          </form>
+        </div>
+      </section>
+
+      {/* Popular Categories */}
+      <section className="container py-16">
+        <div className="flex items-center justify-between mb-8">
+          <h2 className="text-3xl font-bold tracking-tight">Popular Categories</h2>
+          <Button variant="ghost" className="hidden sm:flex">
+            View All Categories <ChevronRight className="ml-2 h-4 w-4" />
+          </Button>
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {categories.map((category) => (
+            <Link
+              key={category.name}
+              href={category.href}
+              className="group relative overflow-hidden rounded-lg bg-muted px-6 py-8 transition-colors hover:bg-muted/80"
+            >
+              <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-lg bg-background">
+                {category.icon}
+              </div>
+              <h3 className="mb-2 font-semibold">{category.name}</h3>
+              <p className="text-sm text-muted-foreground">{category.description}</p>
+              <ArrowRight className="absolute bottom-4 right-4 h-6 w-6 opacity-0 transition-opacity group-hover:opacity-100" />
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Featured Products */}
+      <section className="border-t bg-muted/50">
+        <div className="container py-16">
+          <div className="flex items-center justify-between mb-8">
+            <h2 className="text-3xl font-bold tracking-tight">Featured Products</h2>
+            <Button variant="ghost" className="hidden sm:flex">
+              View All Products <ChevronRight className="ml-2 h-4 w-4" />
+            </Button>
+          </div>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {products.map((product) => (
+              <Card key={product.name} className="group overflow-hidden">
+                <CardContent className="p-0">
+                  <div className="aspect-square relative">
+                    <Image
+                      src={product.image || "/placeholder.svg"}
+                      alt={product.name}
+                      fill
+                      className="object-cover transition-transform group-hover:scale-105"
+                    />
+                    {product.badge && <Badge className="absolute right-2 top-2">{product.badge}</Badge>}
+                  </div>
+                  <div className="p-4">
+                    <h3 className="font-semibold">{product.name}</h3>
+                    <p className="text-sm text-muted-foreground mb-3">{product.description}</p>
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold">${product.price}</span>
+                      <Button size="sm">Add to Cart</Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Why Choose Us */}
+      <section className="container py-16">
+        <h2 className="text-3xl font-bold tracking-tight text-center mb-12">Why Choose Sparely</h2>
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {features.map((feature) => (
+            <div key={feature.name} className="text-center">
+              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-primary mx-auto">
+                {feature.icon}
+              </div>
+              <h3 className="mb-2 font-semibold">{feature.name}</h3>
+              <p className="text-sm text-muted-foreground">{feature.description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Newsletter */}
+      <section className="border-t">
+        <div className="container py-16">
+          <div className="rounded-2xl bg-muted bg-zinc-900 px-6 py-12 sm:px-12 sm:py-16">
+            <div className="mx-auto max-w-2xl text-center">
+              <h2 className="text-3xl font-bold tracking-tight">Stay Updated</h2>
+              <p className="mt-4 text-muted-foreground">
+                Subscribe to our newsletter for exclusive deals, new arrivals, and expert car maintenance tips.
+              </p>
+              <form className="mt-8 flex max-w-md mx-auto gap-2">
+                <Input placeholder="Enter your email" type="email" className="flex-1" />
+                <Button>Subscribe</Button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
-  );
+  )
 }
+
+const categories = [
+  {
+    name: "Engine Parts",
+    description: "Essential components for your engine's performance",
+    href: "/categories/engine",
+    icon: <Car className="h-6 w-6" />,
+  },
+  {
+    name: "Brake System",
+    description: "High-quality brake pads, rotors, and calipers",
+    href: "/categories/brakes",
+    icon: <Car className="h-6 w-6" />,
+  },
+  {
+    name: "Transmission",
+    description: "Automatic and manual transmission parts",
+    href: "/categories/transmission",
+    icon: <Car className="h-6 w-6" />,
+  },
+  {
+    name: "Suspension",
+    description: "Shocks, struts, and suspension systems",
+    href: "/categories/suspension",
+    icon: <Car className="h-6 w-6" />,
+  },
+]
+
+const products = [
+  {
+    name: "Premium Oil Filter",
+    description: "High-performance oil filter for optimal engine protection",
+    price: 12.99,
+    image: "/placeholder.svg?height=400&width=400",
+    badge: "Best Seller",
+  },
+  {
+    name: "Brake Pad Set",
+    description: "Ceramic brake pads for superior stopping power",
+    price: 45.99,
+    image: "/placeholder.svg?height=400&width=400",
+  },
+  {
+    name: "Spark Plug Set",
+    description: "Iridium spark plugs for better fuel efficiency",
+    price: 28.99,
+    image: "/placeholder.svg?height=400&width=400",
+    badge: "New",
+  },
+  {
+    name: "Air Filter",
+    description: "High-flow air filter for improved performance",
+    price: 19.99,
+    image: "/placeholder.svg?height=400&width=400",
+  },
+]
+
+const features = [
+  {
+    name: "Genuine Parts",
+    description: "100% authentic parts sourced directly from manufacturers",
+    icon: <ShieldCheck className="h-6 w-6 text-white" />,
+  },
+  {
+    name: "Fast Delivery",
+    description: "Quick shipping with real-time order tracking",
+    icon: <Truck className="h-6 w-6 text-white" />,
+  },
+  {
+    name: "Expert Support",
+    description: "Professional assistance from automotive experts",
+    icon: <CheckCircle className="h-6 w-6 text-white" />,
+  },
+  {
+    name: "Easy Returns",
+    description: "Hassle-free returns within 30 days",
+    icon: <Package className="h-6 w-6 text-white" />,
+  },
+]
+

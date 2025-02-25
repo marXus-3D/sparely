@@ -1,7 +1,7 @@
 "use client";
 
 import type * as React from "react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,23 +16,102 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2 } from "lucide-react";
 import Image from "next/image";
+import { auth } from "@/firebase-config";
+import { useUser } from "@/context/UserContext";
+import {
+  signInWithPopup,
+  GoogleAuthProvider,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+} from "firebase/auth";
+import { toast } from "sonner";
 
 const Google = "/GoogleLogo.svg";
 
 export function AuthDialog() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const { setUser } = useUser();
 
-  async function onSubmit(event: React.FormEvent) {
-    event.preventDefault();
+  useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged((usr) => {
+      if (usr) {
+        setIsOpen(false);
+        setUser({
+          name: usr.displayName || "",
+          email: usr.email || "",
+          uid: usr.uid,
+        });
+      } else {
+        setIsOpen(true);
+      }
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  //   async function onSubmit(event: React.FormEvent) {
+  //     event.preventDefault();
+  //     setIsLoading(true);
+
+  //     setTimeout(() => {
+  //       setIsLoading(false);
+  //     }, 3000);
+  //   }
+
+  const handleGoogleSignIn = async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+      const result = await signInWithPopup(auth, provider);
+      toast.success(`Signed in successfully! ${result.user.email}`);
+    } catch (error) {
+      toast.error("Uh oh! Google sign-in error:", {
+        description: (error as Error).message
+      });
+    }
+  };
+  const handleEmailSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
     setIsLoading(true);
-
-    setTimeout(() => {
+    const formData = new FormData(e.currentTarget);
+    const email = formData.get("email") as string;
+    const password = formData.get("password") as string;
+    try {
+      const result = await signInWithEmailAndPassword(auth, email, password);
+      toast(`Signed in successfully! ${result.user.email}`);
+    } catch (error) {
+      toast.error("Uh oh! Email sign-in error:", {
+        description: (error as Error).message,
+      });
+    } finally {
       setIsLoading(false);
-    }, 3000);
-  }
+    }
+  };
+
+  const handleEmailSignUp = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setIsLoading(true);
+    const formData = new FormData(e.currentTarget);
+    const email = formData.get("email") as string;
+    const password = formData.get("password") as string;
+    try {
+      const result = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+      toast(`Signed up successfully! ${result.user.email}`);
+    } catch (error) {
+      toast.error("Uh oh! Email sign-up error:", {
+        description: (error as Error).message,
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
-    <Dialog>
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         <Button variant="outline">Sign In</Button>
       </DialogTrigger>
@@ -50,11 +129,22 @@ export function AuthDialog() {
           </TabsList>
           <TabsContent value="signin" className="mt-4">
             <div className="grid gap-4">
-              <Button variant="outline" type="button" disabled={isLoading}>
+              <Button
+                variant="outline"
+                type="button"
+                disabled={isLoading}
+                onClick={handleGoogleSignIn}
+              >
                 {isLoading ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
-                    <Image src={Google} alt="Google Logo" width={16} height={16} className="mr-2 h-4 w-4" />
+                  <Image
+                    src={Google}
+                    alt="Google Logo"
+                    width={16}
+                    height={16}
+                    className="mr-2 h-4 w-4"
+                  />
                 )}{" "}
                 Continue with Google
               </Button>
@@ -68,7 +158,7 @@ export function AuthDialog() {
                   </span>
                 </div>
               </div>
-              <form onSubmit={onSubmit} className="grid gap-4">
+              <form onSubmit={handleEmailSignIn} className="grid gap-4">
                 <div className="grid gap-2">
                   <Label htmlFor="email-signin">Email</Label>
                   <Input
@@ -102,11 +192,22 @@ export function AuthDialog() {
           </TabsContent>
           <TabsContent value="signup" className="mt-4">
             <div className="grid gap-4">
-              <Button variant="outline" type="button" disabled={isLoading}>
+              <Button
+                variant="outline"
+                type="button"
+                disabled={isLoading}
+                onClick={handleGoogleSignIn}
+              >
                 {isLoading ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
-                    <Image src={Google} alt="Google Logo" width={16} height={16} className="mr-2 h-4 w-4" />
+                  <Image
+                    src={Google}
+                    alt="Google Logo"
+                    width={16}
+                    height={16}
+                    className="mr-2 h-4 w-4"
+                  />
                 )}{" "}
                 Continue with Google
               </Button>
@@ -120,7 +221,7 @@ export function AuthDialog() {
                   </span>
                 </div>
               </div>
-              <form onSubmit={onSubmit} className="grid gap-4">
+              <form onSubmit={handleEmailSignUp} className="grid gap-4">
                 <div className="grid gap-2">
                   <Label htmlFor="name">Name</Label>
                   <Input

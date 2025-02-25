@@ -24,10 +24,10 @@ export default function Home() {
               <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search parts by name, brand, or model..."
-                className="w-full bg-white pl-9 text-black"
+                className="w-full bg-secondary pl-9 "
               />
             </div>
-            <Button size="lg" variant={"secondary"}>
+            <Button variant={"secondary"} className="px-8">
               Search
             </Button>
           </form>
@@ -114,7 +114,7 @@ export default function Home() {
       </section>
 
       {/* Newsletter */}
-      <section className="border-t">
+      {/* <section className="border-t">
         <div className="container py-16">
           <div className="rounded-2xl bg-muted bg-zinc-900 px-6 py-12 sm:px-12 sm:py-16">
             <div className="mx-auto max-w-2xl text-center">
@@ -129,7 +129,7 @@ export default function Home() {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
     </main>
   )
 }
@@ -194,22 +194,22 @@ const features = [
   {
     name: "Genuine Parts",
     description: "100% authentic parts sourced directly from manufacturers",
-    icon: <ShieldCheck className="h-6 w-6 text-white" />,
+    icon: <ShieldCheck className="h-6 w-6 text-black" />,
   },
   {
     name: "Fast Delivery",
     description: "Quick shipping with real-time order tracking",
-    icon: <Truck className="h-6 w-6 text-white" />,
+    icon: <Truck className="h-6 w-6 text-black" />,
   },
   {
     name: "Expert Support",
     description: "Professional assistance from automotive experts",
-    icon: <CheckCircle className="h-6 w-6 text-white" />,
+    icon: <CheckCircle className="h-6 w-6 text-black" />,
   },
   {
     name: "Easy Returns",
     description: "Hassle-free returns within 30 days",
-    icon: <Package className="h-6 w-6 text-white" />,
+    icon: <Package className="h-6 w-6 text-black" />,
   },
 ]
 

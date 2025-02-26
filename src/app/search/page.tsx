@@ -1,16 +1,25 @@
 import { Suspense } from "react"
+import SearchResults from "./search-results"
+import { SearchSkeleton } from "./loading"
 
 export default function SearchPage({
   searchParams,
 }: {
-  searchParams: { q: string }
+  searchParams: {
+    q: string
+    sort?: string
+    price?: string
+    brand?: string
+    category?: string
+    rating?: string
+    page?: string
+  }
 }) {
-  const query = searchParams.q
-
   return (
     <div className="container py-8">
-      <h1 className="text-2xl font-bold mb-4">Search Results for: {query}</h1>
-      <Suspense fallback={<div>Loading...</div>}>{/* Add your search results component here */}</Suspense>
+      <Suspense fallback={<SearchSkeleton />}>
+        <SearchResults searchParams={searchParams} />
+      </Suspense>
     </div>
   )
 }

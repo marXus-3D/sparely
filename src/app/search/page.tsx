@@ -16,7 +16,7 @@ export default function SearchPage({
   }
 }) {
   return (
-    <div className="container py-8">
+    <div className="py-8 w-full flex flex-col items-center justify-center">
       <Suspense fallback={<SearchSkeleton />}>
         <SearchResults searchParams={searchParams} />
       </Suspense>

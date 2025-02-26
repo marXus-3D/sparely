@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui/skeleton"
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function SearchSkeleton() {
   return (
@@ -35,6 +35,8 @@ export function SearchSkeleton() {
         </div>
       </div>
     </div>
-  )
+  );
 }
+
+export default SearchSkeleton;
 

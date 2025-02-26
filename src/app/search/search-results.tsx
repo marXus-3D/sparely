@@ -11,6 +11,14 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { SlidersHorizontal, Star } from "lucide-react"
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination"
 
 export default function SearchResults({
   searchParams,
@@ -31,6 +39,31 @@ export default function SearchResults({
   const [selectedCategories, setSelectedCategories] = React.useState<string[]>([])
   const [selectedRating, setSelectedRating] = React.useState<string>("")
 
+  React.useEffect(() => {
+    // Set initial price range
+    if (searchParams.price) {
+      const [min, max] = searchParams.price.split("-").map(Number)
+      setPriceRange([min, max])
+    }
+
+    // Set initial brands
+    if (searchParams.brand) {
+      const brands = Array.isArray(searchParams.brand) ? searchParams.brand : [searchParams.brand]
+      setSelectedBrands(brands)
+    }
+
+    // Set initial categories
+    if (searchParams.category) {
+      const categories = Array.isArray(searchParams.category) ? searchParams.category : [searchParams.category]
+      setSelectedCategories(categories)
+    }
+
+    // Set initial rating
+    if (searchParams.rating) {
+      setSelectedRating(searchParams.rating)
+    }
+  }, [searchParams.price, searchParams.brand, searchParams.category, searchParams.rating])
+
   const updateSearchParams = (params: Record<string, string | string[] | null>) => {
     const current = new URLSearchParams(window.location.search)
     Object.entries(params).forEach(([key, value]) => {
@@ -46,12 +79,76 @@ export default function SearchResults({
     router.push(`/search?${current.toString()}`)
   }
 
+  // Add these functions inside the SearchResults component, before the return statement
+  const filteredProducts = React.useMemo(() => {
+    return products
+      .filter((product) => {
+        // Search query filter
+        if (
+          searchParams.q &&
+          !product.name.toLowerCase().includes(searchParams.q.toLowerCase()) &&
+          !product.description.toLowerCase().includes(searchParams.q.toLowerCase())
+        ) {
+          return false
+        }
+
+        // Price range filter
+        const [min, max] = priceRange
+        if (product.price < min || product.price > max) {
+          return false
+        }
+
+        // Brand filter
+        if (selectedBrands.length > 0 && !selectedBrands.includes(product.brand)) {
+          return false
+        }
+
+        // Category filter
+        if (selectedCategories.length > 0 && !selectedCategories.includes(product.category)) {
+          return false
+        }
+
+        // Rating filter
+        if (selectedRating && selectedRating !== "any") {
+          if (product.rating < Number.parseInt(selectedRating)) {
+            return false
+          }
+        }
+
+        return true
+      })
+      .sort((a, b) => {
+        switch (searchParams.sort) {
+          case "price-asc":
+            return a.price - b.price
+          case "price-desc":
+            return b.price - a.price
+          case "rating":
+            return b.rating - a.rating
+          case "newest":
+            // Assuming we had a date field, for now just return 0
+            return 0
+          default:
+            // relevance - keep original order
+            return 0
+        }
+      })
+  }, [searchParams.q, searchParams.sort, priceRange, selectedBrands, selectedCategories, selectedRating])
+
+  const ITEMS_PER_PAGE = 9
+  const currentPage = Number(searchParams.page) || 1
+  const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE)
+  const paginatedProducts = filteredProducts.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
+
   return (
     <div>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold mb-2">Search Results for &quot;{searchParams.q}&quot;</h1>
-          <p className="text-muted-foreground">Showing {products.length} results</p>
+          <p className="text-muted-foreground">
+            Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}-
+            {Math.min(currentPage * ITEMS_PER_PAGE, filteredProducts.length)} of {filteredProducts.length} results
+          </p>
         </div>
         <div className="flex items-center gap-4">
           <Sheet>
@@ -110,9 +207,9 @@ export default function SearchResults({
           />
         </div>
         <div>
-          {products.length > 0 ? (
+          {filteredProducts.length > 0 ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {products.map((product) => (
+              {paginatedProducts.map((product) => (
                 <Card key={product.name} className="group overflow-hidden">
                   <CardContent className="p-0">
                     <div className="aspect-square relative">
@@ -153,6 +250,45 @@ export default function SearchResults({
                 Try adjusting your search or filters to find what you&apos;re looking for.
               </p>
               <Button onClick={() => router.push("/search")}>Clear Filters</Button>
+            </div>
+          )}
+          {filteredProducts.length > 0 && (
+            <div className="mt-8 flex justify-center">
+              <Pagination>
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious
+                      href={`/search?${new URLSearchParams({
+                        ...searchParams,
+                        page: String(currentPage - 1),
+                      }).toString()}`}
+                      isActive={currentPage > 1}
+                    />
+                  </PaginationItem>
+                  {[...Array(totalPages)].map((_, i) => (
+                    <PaginationItem key={i + 1}>
+                      <PaginationLink
+                        href={`/search?${new URLSearchParams({
+                          ...searchParams,
+                          page: String(i + 1),
+                        }).toString()}`}
+                        isActive={currentPage === i + 1}
+                      >
+                        {i + 1}
+                      </PaginationLink>
+                    </PaginationItem>
+                  ))}
+                  <PaginationItem>
+                    <PaginationNext
+                      href={`/search?${new URLSearchParams({
+                        ...searchParams,
+                        page: String(currentPage + 1),
+                      }).toString()}`}
+                      isActive={currentPage < totalPages}
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
             </div>
           )}
         </div>

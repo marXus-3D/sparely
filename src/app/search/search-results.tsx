@@ -1,16 +1,16 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import Image from "next/image"
-import { useRouter } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Slider } from "@/components/ui/slider"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import { SlidersHorizontal, Star } from "lucide-react"
+import * as React from "react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Slider } from "@/components/ui/slider";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { SlidersHorizontal, Star } from "lucide-react";
 import {
   Pagination,
   PaginationContent,
@@ -18,66 +18,66 @@ import {
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
-} from "@/components/ui/pagination"
+} from "@/components/ui/pagination";
 
 export default function SearchResults({
   searchParams,
 }: {
   searchParams: {
-    q: string
-    sort?: string
-    price?: string
-    brand?: string
-    category?: string
-    rating?: string
-    page?: string
-  }
+    q: string;
+    sort?: string;
+    price?: string;
+    brand?: string;
+    category?: string;
+    rating?: string;
+    page?: string;
+  };
 }) {
-  const router = useRouter()
-  const [priceRange, setPriceRange] = React.useState([0, 1000])
-  const [selectedBrands, setSelectedBrands] = React.useState<string[]>([])
-  const [selectedCategories, setSelectedCategories] = React.useState<string[]>([])
-  const [selectedRating, setSelectedRating] = React.useState<string>("")
+  const router = useRouter();
+  const [priceRange, setPriceRange] = React.useState([0, 1000]);
+  const [selectedBrands, setSelectedBrands] = React.useState<string[]>([]);
+  const [selectedCategories, setSelectedCategories] = React.useState<string[]>([]);
+  const [selectedRating, setSelectedRating] = React.useState<string>("");
 
   React.useEffect(() => {
     // Set initial price range
     if (searchParams.price) {
-      const [min, max] = searchParams.price.split("-").map(Number)
-      setPriceRange([min, max])
+      const [min, max] = searchParams.price.split("-").map(Number);
+      setPriceRange([min, max]);
     }
 
     // Set initial brands
     if (searchParams.brand) {
-      const brands = Array.isArray(searchParams.brand) ? searchParams.brand : [searchParams.brand]
-      setSelectedBrands(brands)
+      const brands = Array.isArray(searchParams.brand) ? searchParams.brand : [searchParams.brand];
+      setSelectedBrands(brands);
     }
 
     // Set initial categories
     if (searchParams.category) {
-      const categories = Array.isArray(searchParams.category) ? searchParams.category : [searchParams.category]
-      setSelectedCategories(categories)
+      const categories = Array.isArray(searchParams.category) ? searchParams.category : [searchParams.category];
+      setSelectedCategories(categories);
     }
 
     // Set initial rating
     if (searchParams.rating) {
-      setSelectedRating(searchParams.rating)
+      setSelectedRating(searchParams.rating);
     }
-  }, [searchParams.price, searchParams.brand, searchParams.category, searchParams.rating])
+  }, [searchParams.price, searchParams.brand, searchParams.category, searchParams.rating]);
 
   const updateSearchParams = (params: Record<string, string | string[] | null>) => {
-    const current = new URLSearchParams(window.location.search)
+    const current = new URLSearchParams(window.location.search);
     Object.entries(params).forEach(([key, value]) => {
       if (value === null) {
-        current.delete(key)
+        current.delete(key);
       } else if (Array.isArray(value)) {
-        current.delete(key)
-        value.forEach((v) => current.append(key, v))
+        current.delete(key);
+        value.forEach((v) => current.append(key, v));
       } else {
-        current.set(key, value)
+        current.set(key, value);
       }
-    })
-    router.push(`/search?${current.toString()}`)
-  }
+    });
+    router.push(`/search?${current.toString()}`);
+  };
 
   // Add these functions inside the SearchResults component, before the return statement
   const filteredProducts = React.useMemo(() => {
@@ -89,59 +89,59 @@ export default function SearchResults({
           !product.name.toLowerCase().includes(searchParams.q.toLowerCase()) &&
           !product.description.toLowerCase().includes(searchParams.q.toLowerCase())
         ) {
-          return false
+          return false;
         }
 
         // Price range filter
-        const [min, max] = priceRange
+        const [min, max] = priceRange;
         if (product.price < min || product.price > max) {
-          return false
+          return false;
         }
 
         // Brand filter
         if (selectedBrands.length > 0 && !selectedBrands.includes(product.brand)) {
-          return false
+          return false;
         }
 
         // Category filter
         if (selectedCategories.length > 0 && !selectedCategories.includes(product.category)) {
-          return false
+          return false;
         }
 
         // Rating filter
         if (selectedRating && selectedRating !== "any") {
           if (product.rating < Number.parseInt(selectedRating)) {
-            return false
+            return false;
           }
         }
 
-        return true
+        return true;
       })
       .sort((a, b) => {
         switch (searchParams.sort) {
           case "price-asc":
-            return a.price - b.price
+            return a.price - b.price;
           case "price-desc":
-            return b.price - a.price
+            return b.price - a.price;
           case "rating":
-            return b.rating - a.rating
+            return b.rating - a.rating;
           case "newest":
             // Assuming we had a date field, for now just return 0
-            return 0
+            return 0;
           default:
             // relevance - keep original order
-            return 0
+            return 0;
         }
-      })
-  }, [searchParams.q, searchParams.sort, priceRange, selectedBrands, selectedCategories, selectedRating])
+      });
+  }, [searchParams.q, searchParams.sort, priceRange, selectedBrands, selectedCategories, selectedRating]);
 
-  const ITEMS_PER_PAGE = 9
-  const currentPage = Number(searchParams.page) || 1
-  const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE)
-  const paginatedProducts = filteredProducts.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
+  const ITEMS_PER_PAGE = 9;
+  const currentPage = Number(searchParams.page) || 1;
+  const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
+  const paginatedProducts = filteredProducts.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
 
   return (
-    <div>
+    <div className="container">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold mb-2">Search Results for &quot;{searchParams.q}&quot;</h1>
@@ -294,7 +294,7 @@ export default function SearchResults({
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 function FilterOptions({
@@ -308,15 +308,15 @@ function FilterOptions({
   setSelectedRating,
   updateSearchParams,
 }: {
-  priceRange: number[]
-  setPriceRange: (value: number[]) => void
-  selectedBrands: string[]
-  setSelectedBrands: (value: string[]) => void
-  selectedCategories: string[]
-  setSelectedCategories: (value: string[]) => void
-  selectedRating: string
-  setSelectedRating: (value: string) => void
-  updateSearchParams: (params: Record<string, string | string[] | null>) => void
+  priceRange: number[];
+  setPriceRange: (value: number[]) => void;
+  selectedBrands: string[];
+  setSelectedBrands: (value: string[]) => void;
+  selectedCategories: string[];
+  setSelectedCategories: (value: string[]) => void;
+  selectedRating: string;
+  setSelectedRating: (value: string) => void;
+  updateSearchParams: (params: Record<string, string | string[] | null>) => void;
 }) {
   return (
     <div className="space-y-6">
@@ -343,9 +343,9 @@ function FilterOptions({
                 id={`brand-${brand}`}
                 checked={selectedBrands.includes(brand)}
                 onCheckedChange={(checked) => {
-                  const newBrands = checked ? [...selectedBrands, brand] : selectedBrands.filter((b) => b !== brand)
-                  setSelectedBrands(newBrands)
-                  updateSearchParams({ brand: newBrands.length ? newBrands : null })
+                  const newBrands = checked ? [...selectedBrands, brand] : selectedBrands.filter((b) => b !== brand);
+                  setSelectedBrands(newBrands);
+                  updateSearchParams({ brand: newBrands.length ? newBrands : null });
                 }}
               />
               <label
@@ -369,9 +369,9 @@ function FilterOptions({
                 onCheckedChange={(checked) => {
                   const newCategories = checked
                     ? [...selectedCategories, category]
-                    : selectedCategories.filter((c) => c !== category)
-                  setSelectedCategories(newCategories)
-                  updateSearchParams({ category: newCategories.length ? newCategories : null })
+                    : selectedCategories.filter((c) => c !== category);
+                  setSelectedCategories(newCategories);
+                  updateSearchParams({ category: newCategories.length ? newCategories : null });
                 }}
               />
               <label
@@ -389,8 +389,8 @@ function FilterOptions({
         <Select
           value={selectedRating}
           onValueChange={(value) => {
-            setSelectedRating(value)
-            updateSearchParams({ rating: value || null })
+            setSelectedRating(value);
+            updateSearchParams({ rating: value || null });
           }}
         >
           <SelectTrigger>
@@ -405,7 +405,7 @@ function FilterOptions({
         </Select>
       </div>
     </div>
-  )
+  );
 }
 
 // Mock data
@@ -440,8 +440,8 @@ const products = [
     rating: 4.6,
   },
   // Add more products as needed
-]
+];
 
-const brands = ["Bosch", "Brembo", "NGK", "Denso", "Continental", "Valeo"]
-const categories = ["Filters", "Brakes", "Ignition", "Suspension", "Electrical", "Engine"]
+const brands = ["Bosch", "Brembo", "NGK", "Denso", "Continental", "Valeo"];
+const categories = ["Filters", "Brakes", "Ignition", "Suspension", "Electrical", "Engine"];
 

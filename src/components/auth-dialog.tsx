@@ -25,12 +25,14 @@ import {
   createUserWithEmailAndPassword,
 } from "firebase/auth";
 import { toast } from "sonner";
+import { Switch } from "./ui/switch";
 
 const Google = "/GoogleLogo.svg";
 
 export function AuthDialog() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [isSeller, setIsSeller] = useState(false);
   const { setUser } = useUser();
 
   useEffect(() => {
@@ -211,6 +213,7 @@ export function AuthDialog() {
                 )}{" "}
                 Continue with Google
               </Button>
+              <Label className="text-red-600 text-center">{"* If you're a seller please sign up with email."}</Label>
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
                   <span className="w-full border-t" />
@@ -255,6 +258,20 @@ export function AuthDialog() {
                     autoComplete="new-password"
                     disabled={isLoading}
                   />
+                </div>
+                {isSeller && <div className="grid gap-2">
+                  <Label htmlFor="name">Phone</Label>
+                  <Input
+                    id="phone"
+                    placeholder="251912345678"
+                    type="number"
+                    autoComplete="tel"
+                    disabled={isLoading}
+                  />
+                </div>}
+                <div className="grid gap-2">
+                  <Label htmlFor="name">Seller</Label>
+                  <Switch checked={isSeller} onCheckedChange={(val) => setIsSeller(val)}/>
                 </div>
                 <Button className="w-full" type="submit" disabled={isLoading}>
                   {isLoading && (

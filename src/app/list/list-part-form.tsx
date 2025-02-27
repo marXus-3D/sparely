@@ -14,7 +14,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
-import { Camera, Check, ChevronRight, Loader2, MapPin, Trash } from "lucide-react"
+import { Camera, Check, ChevronRight, Loader2, MapPin, Trash, X } from "lucide-react"
+import { Label } from "@/components/ui/label"
 
 const formSchema = z.object({
   title: z.string().min(10, "Title must be at least 10 characters"),
@@ -27,6 +28,13 @@ const formSchema = z.object({
   year: z.string().min(1, "Please select a year"),
   location: z.string().min(1, "Please enter your location"),
   phone: z.string().min(10, "Please enter a valid phone number"),
+  specifications: z.array(
+    z.object({
+      name: z.string().min(1, "Name is required"),
+      value: z.string().min(1, "Value is required"),
+    }),
+  ),
+  features: z.array(z.string().min(1, "Feature cannot be empty")),
 })
 
 export function ListPartForm() {
@@ -34,6 +42,8 @@ export function ListPartForm() {
   const [images, setImages] = React.useState<string[]>([])
   const [uploading, setUploading] = React.useState(false)
   const fileInputRef = React.useRef<HTMLInputElement>(null)
+  const [newSpec, setNewSpec] = React.useState({ name: "", value: "" })
+  const [newFeature, setNewFeature] = React.useState("")
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -48,6 +58,8 @@ export function ListPartForm() {
       year: "",
       location: "",
       phone: "",
+      specifications: [],
+      features: [],
     },
   })
 
@@ -263,6 +275,107 @@ export function ListPartForm() {
                 )}
               />
 
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <Label>Specifications</Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      placeholder="Name"
+                      value={newSpec.name}
+                      onChange={(e) => setNewSpec({ ...newSpec, name: e.target.value })}
+                      className="w-[150px]"
+                    />
+                    <Input
+                      placeholder="Value"
+                      value={newSpec.value}
+                      onChange={(e) => setNewSpec({ ...newSpec, value: e.target.value })}
+                      className="w-[150px]"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        if (newSpec.name && newSpec.value) {
+                          form.setValue("specifications", [...(form.getValues("specifications") || []), newSpec])
+                          setNewSpec({ name: "", value: "" })
+                        }
+                      }}
+                    >
+                      Add
+                    </Button>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  {form.watch("specifications")?.map((spec, index) => (
+                    <div key={index} className="flex items-center justify-between rounded-lg border p-2">
+                      <div className="grid grid-cols-2 gap-4">
+                        <span className="font-medium">{spec.name}</span>
+                        <span>{spec.value}</span>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          const specs = form.getValues("specifications")
+                          specs.splice(index, 1)
+                          form.setValue("specifications", specs)
+                        }}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <Label>Features</Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      placeholder="Add a feature"
+                      value={newFeature}
+                      onChange={(e) => setNewFeature(e.target.value)}
+                      className="w-[300px]"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        if (newFeature) {
+                          form.setValue("features", [...(form.getValues("features") || []), newFeature])
+                          setNewFeature("")
+                        }
+                      }}
+                    >
+                      Add
+                    </Button>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  {form.watch("features")?.map((feature, index) => (
+                    <div key={index} className="flex items-center justify-between rounded-lg border p-2">
+                      <span>{feature}</span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          const features = form.getValues("features")
+                          features.splice(index, 1)
+                          form.setValue("features", features)
+                        }}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               <Separator />
 
               <div className="grid gap-4 sm:grid-cols-3">
@@ -422,6 +535,32 @@ export function ListPartForm() {
                     <div className="text-muted-foreground">
                       {form.getValues("make")} {form.getValues("model")} {form.getValues("year")}
                     </div>
+                  </div>
+                  <div className="space-y-6">
+                    {form.getValues("specifications")?.length > 0 && (
+                      <div className="space-y-2">
+                        <div className="font-semibold">Specifications</div>
+                        <div className="grid gap-2">
+                          {form.getValues("specifications").map((spec, index) => (
+                            <div key={index} className="flex justify-between py-1">
+                              <span className="text-muted-foreground">{spec.name}</span>
+                              <span>{spec.value}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {form.getValues("features")?.length > 0 && (
+                      <div className="space-y-2">
+                        <div className="font-semibold">Features</div>
+                        <ul className="list-inside list-disc space-y-1 text-muted-foreground">
+                          {form.getValues("features").map((feature, index) => (
+                            <li key={index}>{feature}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
                 </div>
               </CardContent>

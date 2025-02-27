@@ -45,6 +45,7 @@ export function AuthDialog() {
           uid: usr.uid,
           isSeller: false,
         });
+        usr.getIdToken().then((token) => { console.log("Token:", token); });
         (async () => {
           try {
             const token = await usr.getIdToken();

@@ -113,9 +113,10 @@ export function PartDetails({ part }: { part: Part }) {
               <Badge variant="secondary" className="text-base">
                 {part.condition}
               </Badge>
-              <Badge variant="outline" className="text-base">
+              {/* MIleage not used moved to description */}
+              {/* <Badge variant="outline" className="text-base">
                 {part.mileage}
-              </Badge>
+              </Badge> */}
               <div className="flex items-center gap-1 text-muted-foreground">
                 <MapPin className="h-4 w-4" />
                 {part.location}

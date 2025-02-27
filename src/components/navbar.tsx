@@ -1,12 +1,22 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { Car, ChevronDown, LogOut, Search, Settings, Sparkles, SquarePlus, Tag, User } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { AuthDialog } from "@/components/auth-dialog"
+import * as React from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  Car,
+  ChevronDown,
+  LogOut,
+  Search,
+  Settings,
+  Sparkles,
+  SquarePlus,
+  Tag,
+  User,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { AuthDialog } from "@/components/auth-dialog";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -14,7 +24,7 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
-} from "@/components/ui/navigation-menu"
+} from "@/components/ui/navigation-menu";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,34 +33,32 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { useUser } from "@/context/UserContext"
-import { auth } from "@/firebase-config"
-
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useUser } from "@/context/UserContext";
+import { auth } from "@/firebase-config";
 
 export function Navbar() {
-  const router = useRouter()
-  const [searchQuery, setSearchQuery] = React.useState("")
-  const {user, setUser} = useUser();
+  const router = useRouter();
+  const [searchQuery, setSearchQuery] = React.useState("");
+  const { user, setUser } = useUser();
 
   const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
     if (searchQuery.trim()) {
-      router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`)
+      router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
     }
-  }
-
+  };
 
   const handleSignOut = () => {
     auth.signOut();
     setUser({
-        name: "",
-        email: "",
-        uid: "",
-        isSeller: false,
+      name: "",
+      email: "",
+      uid: "",
+      isSeller: false,
     });
-  }
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 flex items-center justify-center">
@@ -79,7 +87,9 @@ export function Navbar() {
                         href="/products"
                       >
                         <Sparkles className="h-6 w-6" />
-                        <div className="mb-2 mt-4 text-lg font-medium">Featured Products</div>
+                        <div className="mb-2 mt-4 text-lg font-medium">
+                          Featured Products
+                        </div>
                         <p className="text-sm leading-tight text-muted-foreground">
                           Check out our latest and most popular spare parts
                         </p>
@@ -92,7 +102,9 @@ export function Navbar() {
                         className="block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground"
                         href="/products/new"
                       >
-                        <div className="text-sm font-medium leading-none">New Arrivals</div>
+                        <div className="text-sm font-medium leading-none">
+                          New Arrivals
+                        </div>
                         <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
                           Latest additions to our inventory
                         </p>
@@ -103,7 +115,9 @@ export function Navbar() {
                         className="block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground"
                         href="/products/best-sellers"
                       >
-                        <div className="text-sm font-medium leading-none">Best Sellers</div>
+                        <div className="text-sm font-medium leading-none">
+                          Best Sellers
+                        </div>
                         <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
                           Our most popular spare parts
                         </p>
@@ -114,7 +128,9 @@ export function Navbar() {
                         className="block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground"
                         href="/products/deals"
                       >
-                        <div className="text-sm font-medium leading-none">Special Deals</div>
+                        <div className="text-sm font-medium leading-none">
+                          Special Deals
+                        </div>
                         <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
                           Discounted parts and special offers
                         </p>
@@ -187,7 +203,10 @@ export function Navbar() {
             </NavigationMenuItem>
           </NavigationMenuList>
         </NavigationMenu>
-        <form onSubmit={handleSearch} className="flex flex-1 items-center justify-end gap-2">
+        <form
+          onSubmit={handleSearch}
+          className="flex flex-1 items-center justify-end gap-2"
+        >
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
@@ -207,7 +226,10 @@ export function Navbar() {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="relative h-8 w-8 rounded-full">
                 <Avatar className="h-8 w-8">
-                  <AvatarImage src={auth.currentUser?.photoURL || ''} alt={user.name} />
+                  <AvatarImage
+                    src={auth.currentUser?.photoURL || ""}
+                    alt={user.name}
+                  />
                   <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                 </Avatar>
               </Button>
@@ -215,8 +237,12 @@ export function Navbar() {
             <DropdownMenuContent className="w-56" align="end" forceMount>
               <DropdownMenuLabel className="font-normal">
                 <div className="flex flex-col space-y-1">
-                  <p className="text-sm font-medium leading-none">{user.name}</p>
-                  <p className="text-xs leading-none text-muted-foreground">{user.email}</p>
+                  <p className="text-sm font-medium leading-none">
+                    {user.name}
+                  </p>
+                  <p className="text-xs leading-none text-muted-foreground">
+                    {user.email}
+                  </p>
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
@@ -229,10 +255,12 @@ export function Navbar() {
                   <Settings className="mr-2 h-4 w-4" />
                   <span>Settings</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <SquarePlus className="mr-2 h-4 w-4" />
-                  <span>List Part</span>
-                </DropdownMenuItem>
+                {user.isSeller && (
+                  <DropdownMenuItem onClick={() => router.push("/list")}>
+                    <SquarePlus className="mr-2 h-4 w-4" />
+                    <span>List Part</span>
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleSignOut}>
@@ -246,6 +274,5 @@ export function Navbar() {
         )}
       </div>
     </header>
-  )
+  );
 }
-

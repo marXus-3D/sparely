@@ -43,7 +43,36 @@ export function AuthDialog() {
           name: usr.displayName || "",
           email: usr.email || "",
           uid: usr.uid,
+          isSeller: false,
         });
+        (async () => {
+          try {
+            const token = await usr.getIdToken();
+            const response = await fetch(`http://localhost:8080/api/users/${usr.uid}`, {
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+                "uid": usr.uid,
+              },
+            });
+            if (!response.ok) {
+              throw new Error("Failed to load additional user data");
+            }
+            const additionalData = await response.json();
+            console.log("Additional user data:", additionalData);
+            setUser({
+              uid: usr.uid,
+              name: additionalData.name,
+              email: usr.email || additionalData.email,
+              isSeller: additionalData.isSeller,
+            });
+          } catch (error) {
+            console.error("Error loading user data:", error);
+            toast.error("Error loading user data", {
+              description: (error as Error).message,
+            });
+          }
+        })();
       } else {
         setIsOpen(true);
       }
@@ -65,10 +94,31 @@ export function AuthDialog() {
     const provider = new GoogleAuthProvider();
     try {
       const result = await signInWithPopup(auth, provider);
+      if (result.user.metadata.creationTime == result.user.metadata.lastSignInTime) {
+        const token = await result.user.getIdToken();
+        const response = await fetch("http://localhost:8080/api/users", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            uid: result.user.uid,
+          },
+          body: JSON.stringify({
+            uid: result.user.uid,
+            name: result.user.displayName || "",
+            email: result.user.email,
+            isSeller: false,
+            phone: result.user.phoneNumber || "",
+          }),
+        });
+        if (!response.ok) {
+          throw new Error("Failed to create new user: " + (await response.text()));
+        }
+      }
       toast.success(`Signed in successfully! ${result.user.email}`);
     } catch (error) {
       toast.error("Uh oh! Google sign-in error:", {
-        description: (error as Error).message
+        description: (error as Error).message,
       });
     }
   };
@@ -102,6 +152,25 @@ export function AuthDialog() {
         email,
         password
       );
+      const name = formData.get("name") as string;
+      const phone = isSeller ? (formData.get("phone") as string) : "";
+      const response = await fetch("http://localhost:8080/api/users", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${result.user.getIdToken()}`,
+          "uid": result.user.uid,
+        },
+        body: JSON.stringify({
+          uid: result.user.uid,
+          name,
+          email: result.user.email,
+          isSeller,
+          phone,
+        }),
+      });
+      if (!response.ok)
+        throw new Error("Failed to create user " + response.json());
       toast(`Signed up successfully! ${result.user.email}`);
     } catch (error) {
       toast.error("Uh oh! Email sign-up error:", {
@@ -165,6 +234,7 @@ export function AuthDialog() {
                   <Label htmlFor="email-signin">Email</Label>
                   <Input
                     id="email-signin"
+                    name="email"
                     placeholder="name@example.com"
                     type="email"
                     autoCapitalize="none"
@@ -177,6 +247,7 @@ export function AuthDialog() {
                   <Label htmlFor="password-signin">Password</Label>
                   <Input
                     id="password-signin"
+                    name="password"
                     type="password"
                     autoCapitalize="none"
                     autoComplete="current-password"
@@ -213,7 +284,9 @@ export function AuthDialog() {
                 )}{" "}
                 Continue with Google
               </Button>
-              <Label className="text-red-600 text-center">{"* If you're a seller please sign up with email."}</Label>
+              <Label className="text-red-600 text-center">
+                {"* If you're a seller please sign up with email."}
+              </Label>
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
                   <span className="w-full border-t" />
@@ -229,6 +302,7 @@ export function AuthDialog() {
                   <Label htmlFor="name">Name</Label>
                   <Input
                     id="name"
+                    name="name"
                     placeholder="John Doe"
                     type="text"
                     autoCapitalize="none"
@@ -241,6 +315,7 @@ export function AuthDialog() {
                   <Label htmlFor="email-signup">Email</Label>
                   <Input
                     id="email-signup"
+                    name="email"
                     placeholder="name@example.com"
                     type="email"
                     autoCapitalize="none"
@@ -253,25 +328,32 @@ export function AuthDialog() {
                   <Label htmlFor="password-signup">Password</Label>
                   <Input
                     id="password-signup"
+                    name="password"
                     type="password"
                     autoCapitalize="none"
                     autoComplete="new-password"
                     disabled={isLoading}
                   />
                 </div>
-                {isSeller && <div className="grid gap-2">
-                  <Label htmlFor="name">Phone</Label>
-                  <Input
-                    id="phone"
-                    placeholder="251912345678"
-                    type="number"
-                    autoComplete="tel"
-                    disabled={isLoading}
-                  />
-                </div>}
+                {isSeller && (
+                  <div className="grid gap-2">
+                    <Label htmlFor="name">Phone</Label>
+                    <Input
+                      id="phone"
+                      name="phone"
+                      placeholder="251912345678"
+                      type="number"
+                      autoComplete="tel"
+                      disabled={isLoading}
+                    />
+                  </div>
+                )}
                 <div className="grid gap-2">
                   <Label htmlFor="name">Seller</Label>
-                  <Switch checked={isSeller} onCheckedChange={(val) => setIsSeller(val)}/>
+                  <Switch
+                    checked={isSeller}
+                    onCheckedChange={(val) => setIsSeller(val)}
+                  />
                 </div>
                 <Button className="w-full" type="submit" disabled={isLoading}>
                   {isLoading && (

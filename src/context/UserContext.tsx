@@ -7,6 +7,7 @@ interface User {
   name: string;
   email: string;
   uid: string;
+  isSeller: boolean;
 }
 
 interface UserContextType {
@@ -17,7 +18,7 @@ interface UserContextType {
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export function UserProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User>({ name: "", email: "", uid: "" });
+  const [user, setUser] = useState<User>({ name: "", email: "", uid: "", isSeller: false });
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((usr) => {
@@ -26,9 +27,35 @@ export function UserProvider({ children }: { children: ReactNode }) {
           name: usr.displayName || "",
           email: usr.email || "",
           uid: usr.uid,
+          isSeller: false,
         });
+        (async () => {
+          try {
+            const token = await usr.getIdToken();
+            const response = await fetch(`http://localhost:8080/api/users/${usr.uid}`, {
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+                "uid": usr.uid,
+              },
+            });
+            if (!response.ok) {
+              throw new Error("Failed to load additional user data");
+            }
+            const additionalData = await response.json();
+            console.log("Additional user data:", additionalData);
+            setUser({
+              uid: usr.uid,
+              name: additionalData.name,
+              email: usr.email || additionalData.email,
+              isSeller: additionalData.isSeller,
+            });
+          } catch (error) {
+            console.error("Error loading user data:", error);
+          }
+        })();
       } else {
-        setUser({ name: "", email: "", uid: "" });
+        setUser({ name: "", email: "", uid: "", isSeller: false });
       }
     });
 

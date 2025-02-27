@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Car, ChevronDown, LogOut, Search, Settings, Sparkles, Tag, User } from "lucide-react"
+import { Car, ChevronDown, LogOut, Search, Settings, Sparkles, SquarePlus, Tag, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { AuthDialog } from "@/components/auth-dialog"
@@ -48,6 +48,7 @@ export function Navbar() {
         name: "",
         email: "",
         uid: "",
+        isSeller: false,
     });
   }
 
@@ -227,6 +228,10 @@ export function Navbar() {
                 <DropdownMenuItem>
                   <Settings className="mr-2 h-4 w-4" />
                   <span>Settings</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <SquarePlus className="mr-2 h-4 w-4" />
+                  <span>List Part</span>
                 </DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />

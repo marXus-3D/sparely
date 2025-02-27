@@ -8,6 +8,7 @@ interface User {
   email: string;
   uid: string;
   isSeller: boolean;
+  phone: string;
 }
 
 interface UserContextType {
@@ -18,7 +19,7 @@ interface UserContextType {
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export function UserProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User>({ name: "", email: "", uid: "", isSeller: false });
+  const [user, setUser] = useState<User>({ name: "", email: "", uid: "", isSeller: false, phone: "" });
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged((usr) => {
@@ -28,6 +29,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
           email: usr.email || "",
           uid: usr.uid,
           isSeller: false,
+          phone: usr.phoneNumber || "",
         });
         (async () => {
           try {
@@ -49,13 +51,14 @@ export function UserProvider({ children }: { children: ReactNode }) {
               name: additionalData.name,
               email: usr.email || additionalData.email,
               isSeller: additionalData.isSeller,
+              phone: additionalData.phone,
             });
           } catch (error) {
             console.error("Error loading user data:", error);
           }
         })();
       } else {
-        setUser({ name: "", email: "", uid: "", isSeller: false });
+        setUser({ name: "", email: "", uid: "", isSeller: false, phone: "" });
       }
     });
 

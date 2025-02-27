@@ -1,16 +1,22 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import Image from "next/image"
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table"
-import { Badge } from "@/components/ui/badge"
-import { Label } from "@/components/ui/label"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Car, MapPin, Phone, Star, Store, Timer } from "lucide-react"
+import * as React from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Car, MapPin, Phone, Star, Store, Timer } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -18,43 +24,38 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"
+} from "@/components/ui/dialog";
 
 interface Part {
-  id: string
-  name: string
-  condition: string
-  mileage: string
-  description: string
-  price: number
-  location: string
-  seller: {
-    name: string
-    rating: number
-    memberSince: string
-    phone: string
-    otherParts: number
-  }
-  specifications: Array<{ name: string; value: string }>
-  features: string[]
-  compatibility: Array<{ make: string; models: string[] }>
-  images: string[]
-  similarParts: Array<{
-    id: string
-    name: string
-    price: number
-    image: string
-    condition: string
-    location: string
-  }>
+  _id: string;
+  title: string;
+  condition: string;
+  images: string[];
+  category: string;
+  price: number;
+  description: string;
+  make: string;
+  model: string;
+  year: number;
+  location: string;
+  phone: string;
+  specifications: { name: string; value: string }[];
+  features: string[];
+  postedBy: string;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+  compatibility: { make: string; models: string[] }[];
 }
 
 export function PartDetails({ part }: { part: Part }) {
-  const [selectedImage, setSelectedImage] = React.useState(0)
-  const [selectedMake, setSelectedMake] = React.useState<string>("")
+  const [selectedImage, setSelectedImage] = React.useState(0);
+  const [selectedMake, setSelectedMake] = React.useState<string>("");
 
-  const makes = Array.from(new Set(part.compatibility.map((c) => c.make)))
-  const models = selectedMake ? part.compatibility.find((c) => c.make === selectedMake)?.models || [] : []
+  const makes = Array.from(new Set(part.compatibility.map((c) => c.make)));
+  const models = selectedMake
+    ? part.compatibility.find((c) => c.make === selectedMake)?.models || []
+    : [];
 
   return (
     <div className="container py-8">
@@ -66,7 +67,7 @@ export function PartDetails({ part }: { part: Part }) {
               <div className="relative aspect-square cursor-zoom-in overflow-hidden rounded-lg border bg-muted">
                 <Image
                   src={part.images[selectedImage] || "/placeholder.svg"}
-                  alt={part.name}
+                  alt={part.title}
                   fill
                   className="object-cover"
                 />
@@ -74,13 +75,13 @@ export function PartDetails({ part }: { part: Part }) {
             </DialogTrigger>
             <DialogContent className="max-w-3xl">
               <DialogHeader>
-                <DialogTitle>{part.name}</DialogTitle>
+                <DialogTitle>{part.title}</DialogTitle>
                 <DialogDescription>Click to close</DialogDescription>
               </DialogHeader>
               <div className="relative aspect-square">
                 <Image
                   src={part.images[selectedImage] || "/placeholder.svg"}
-                  alt={part.name}
+                  alt={part.title}
                   fill
                   className="object-contain"
                 />
@@ -96,7 +97,12 @@ export function PartDetails({ part }: { part: Part }) {
                 }`}
                 onClick={() => setSelectedImage(i)}
               >
-                <Image src={image || "/placeholder.svg"} alt={`${part.name} ${i + 1}`} fill className="object-cover" />
+                <Image
+                  src={image || "/placeholder.svg"}
+                  alt={`${part.title} ${i + 1}`}
+                  fill
+                  className="object-cover"
+                />
               </button>
             ))}
           </div>
@@ -106,8 +112,10 @@ export function PartDetails({ part }: { part: Part }) {
         <div className="space-y-6">
           <div>
             <div className="flex items-start justify-between">
-              <h1 className="text-3xl font-bold">{part.name}</h1>
-              <div className="text-3xl font-bold">${part.price.toLocaleString()}</div>
+              <h1 className="text-3xl font-bold">{part.title}</h1>
+              <div className="text-3xl font-bold">
+                ${part.price.toLocaleString()}
+              </div>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <Badge variant="secondary" className="text-base">
@@ -129,25 +137,29 @@ export function PartDetails({ part }: { part: Part }) {
             <CardContent className="p-6">
               <div className="flex items-start justify-between">
                 <div>
-                  <h2 className="text-xl font-semibold">{part.seller.name}</h2>
+                  <h2 className="text-xl font-semibold">{"Abebe"}</h2>
                   <div className="mt-1 flex items-center gap-4">
                     <div className="flex items-center gap-1">
                       <Star className="h-4 w-4 fill-primary text-primary" />
-                      <span>{part.seller.rating}</span>
+                      <span>{5.0}</span>
                     </div>
                     <div className="flex items-center gap-1 text-muted-foreground">
                       <Store className="h-4 w-4" />
-                      {part.seller.otherParts} parts listed
+                      {"1+"} parts listed
                     </div>
                     <div className="flex items-center gap-1 text-muted-foreground">
                       <Timer className="h-4 w-4" />
-                      Member since {part.seller.memberSince}
+                      Member since {2019}
                     </div>
                   </div>
                 </div>
-                <Button size="lg" className="gap-2">
-                  <Phone className="h-5 w-5" />
-                  Call Seller
+                <Button
+                    size="lg"
+                    className="gap-2"
+                    onClick={() => window.open(`tel:${part.phone}`)}
+                >
+                    <Phone className="h-5 w-5" />
+                    Call Seller
                 </Button>
               </div>
             </CardContent>
@@ -231,7 +243,7 @@ export function PartDetails({ part }: { part: Part }) {
       </div>
 
       {/* Similar Parts */}
-      <div className="mt-16">
+      {/* <div className="mt-16">
         <h2 className="mb-8 text-2xl font-bold">Similar Parts</h2>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {part.similarParts.map((similar) => (
@@ -251,7 +263,9 @@ export function PartDetails({ part }: { part: Part }) {
                     <div className="mt-2 space-y-2">
                       <div className="flex items-center justify-between">
                         <Badge variant="secondary">{similar.condition}</Badge>
-                        <span className="font-semibold">${similar.price.toLocaleString()}</span>
+                        <span className="font-semibold">
+                          ${similar.price.toLocaleString()}
+                        </span>
                       </div>
                       <div className="flex items-center gap-1 text-sm text-muted-foreground">
                         <MapPin className="h-4 w-4" />
@@ -264,8 +278,7 @@ export function PartDetails({ part }: { part: Part }) {
             </Card>
           ))}
         </div>
-      </div>
+      </div> */}
     </div>
-  )
+  );
 }
-

@@ -1,96 +1,78 @@
-import { notFound } from "next/navigation"
-import { PartDetails } from "./part-details"
+"use client";
 
-interface PageProps {
-  params: {
-    id: string
-  }
+import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { PartDetails } from "./part-details";
+import { useUser } from "@/context/UserContext";
+import { auth } from "@/firebase-config";
+
+interface Part {
+  _id: string;
+  title: string;
+  condition: string;
+  images: string[];
+  category: string;
+  price: number;
+  description: string;
+  make: string;
+  model: string;
+  year: number;
+  location: string;
+  phone: string;
+  specifications: { name: string; value: string }[];
+  features: string[];
+  postedBy: string;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+  compatibility: { make: string; models: string[] }[];
 }
 
-export default function PartPage({ params }: PageProps) {
-  // In a real app, fetch part data here
-  const part = parts.find((p) => p.id === params.id)
+export default function PartPage() {
+  const { id } = useParams(); // useParams now gives you the route parameters
+  const { user } = useUser();
+  const router = useRouter();
+  const [part, setPart] = useState<Part | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  if (!part) {
-    notFound()
-  }
+  useEffect(() => {
+    async function fetchPart() {
+      try {
+        // Obtain the token from Firebase Auth (if available)
+        const token = await auth.currentUser?.getIdToken();
+        if (!token || !user.uid) {
+          throw new Error("User not authenticated");
+        }
+        const res = await fetch(`http://localhost:8080/api/parts/${id}`, {
+          cache: "no-cache",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            uid: user.uid,
+          },
+        });
+        if (!res.ok) {
+          router.push("/not-found");
+          return;
+        }
+        const data = await res.json();
+        setPart(data);
+      } catch (error) {
+        console.error("Error loading part:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+    if (id) fetchPart();
+  }, [id, user.uid, router]);
 
-  return <div className="w-full flex justify-center items-center"><PartDetails part={part} /></div>
+  if (loading) return <div>Loading...</div>;
+  if (!part) return <div>Part not found</div>;
+
+  return (
+    <div className="w-full flex justify-center items-center">
+      <PartDetails part={part} />
+    </div>
+  );
 }
-
-// Mock data - In a real app, this would come from your database
-const parts = [
-  {
-    id: "used-engine-2jz",
-    name: "Toyota 2JZ-GTE Engine",
-    condition: "Used",
-    mileage: "80,000 km",
-    description:
-      "Complete 2JZ-GTE engine removed from a 1998 Toyota Supra. Engine is in excellent condition with documented maintenance history. Includes all accessories, turbo, and wiring harness.",
-    price: 6500,
-    location: "Los Angeles, CA",
-    seller: {
-      name: "Mike's Auto Parts",
-      rating: 4.8,
-      memberSince: "2019",
-      phone: "+1 (555) 123-4567",
-      otherParts: 45,
-    },
-    specifications: [
-      { name: "Part Number", value: "2JZ-GTE-98" },
-      { name: "Manufacturer", value: "Toyota" },
-      { name: "Year", value: "1998" },
-      { name: "Engine Size", value: "3.0L" },
-      { name: "Turbo", value: "Twin-turbo" },
-      { name: "Compression Ratio", value: "8.5:1" },
-      { name: "Power Output", value: "320hp" },
-    ],
-    compatibility: [
-      { make: "Toyota", models: ["Supra (1993-1998)", "Aristo (1997-2005)"] },
-      { make: "Lexus", models: ["GS300 (1997-2005)"] },
-    ],
-    features: [
-      "Complete engine assembly",
-      "Includes turbochargers",
-      "Original wiring harness",
-      "All accessories included",
-      "Documented maintenance history",
-      "Compression tested",
-      "Video of running condition available",
-    ],
-    images: [
-      "/placeholder.svg?height=600&width=600&text=Engine+Main",
-      "/placeholder.svg?height=600&width=600&text=Engine+Left",
-      "/placeholder.svg?height=600&width=600&text=Engine+Right",
-      "/placeholder.svg?height=600&width=600&text=Engine+Top",
-      "/placeholder.svg?height=600&width=600&text=Documentation",
-    ],
-    similarParts: [
-      {
-        id: "used-engine-rb26",
-        name: "Nissan RB26DETT Engine",
-        price: 7200,
-        image: "/placeholder.svg?height=200&width=200",
-        condition: "Used",
-        location: "San Diego, CA",
-      },
-      {
-        id: "used-engine-1jz",
-        name: "Toyota 1JZ-GTE Engine",
-        price: 4500,
-        image: "/placeholder.svg?height=200&width=200",
-        condition: "Used",
-        location: "Seattle, WA",
-      },
-      {
-        id: "used-engine-vr38",
-        name: "Nissan VR38DETT Engine",
-        price: 8900,
-        image: "/placeholder.svg?height=200&width=200",
-        condition: "Used",
-        location: "Miami, FL",
-      },
-    ],
-  },
-]
 

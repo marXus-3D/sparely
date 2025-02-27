@@ -44,6 +44,7 @@ export function AuthDialog() {
           email: usr.email || "",
           uid: usr.uid,
           isSeller: false,
+          phone: usr.phoneNumber || ""
         });
         usr.getIdToken().then((token) => { console.log("Token:", token); });
         (async () => {
@@ -66,6 +67,7 @@ export function AuthDialog() {
               name: additionalData.name,
               email: usr.email || additionalData.email,
               isSeller: additionalData.isSeller,
+              phone: additionalData.phone,
             });
           } catch (error) {
             console.error("Error loading user data:", error);

@@ -1,12 +1,74 @@
-import Link from "next/link"
-import Image from "next/image"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { ArrowRight, Car, CheckCircle, ChevronRight, Package, Search, ShieldCheck, Truck } from "lucide-react"
+"use client";
+
+import Link from "next/link";
+import Image from "next/image";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  ArrowRight,
+  Car,
+  CheckCircle,
+  ChevronRight,
+  Package,
+  Search,
+  ShieldCheck,
+  Truck,
+} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+
+interface Part {
+  _id: string;
+  title: string;
+  condition: string;
+  images: string[];
+  category: string;
+  price: number;
+  description: string;
+  make: string;
+  model: string;
+  year: number;
+  location: string;
+  phone: string;
+  specifications: { name: string; value: string }[];
+  features: string[];
+  postedBy: string;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+  compatibility: { make: string; models: string[] }[];
+}
 
 export default function Home() {
+  const router = useRouter();
+  const [featuredProducts, setFeaturedProducts] = useState<Part[]>([]);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch("http://localhost:8080/api/parts/featured");
+        if (res.ok) {
+          const data = await res.json();
+          setFeaturedProducts(data);
+        } else {
+          console.error("Error fetching featured parts:", res.statusText);
+        }
+      } catch (error) {
+        console.error("Error fetching featured parts:", error);
+      }
+    })();
+  }, []);
+
+  function isWithin30Hours(dateString: string): boolean {
+    const inputDate = new Date(dateString);
+    const now = new Date();
+    const diffInMs = Math.abs(now.getTime() - inputDate.getTime());
+    const thirtyHoursInMs = 30 * 60 * 60 * 1000; // 30 hours in milliseconds
+    return diffInMs < thirtyHoursInMs;
+}
+
   return (
     <main className="flex-1 flex flex-col items-center justify-center">
       {/* Hero Section */}
@@ -17,17 +79,26 @@ export default function Home() {
             Find the Right Parts for Your Vehicle
           </h1>
           <p className="mx-auto max-w-[600px] text-lg text-white/90 md:text-xl">
-            Over 100,000 genuine spare parts for all major vehicle brands. Fast delivery and expert support.
+            Over 100,000 genuine spare parts for all major vehicle brands. Fast
+            delivery and expert support.
           </p>
-          <form className="flex w-full max-w-lg gap-2 p-1">
+          <form
+            className="flex w-full max-w-lg gap-2 p-1"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const data = new FormData(e.currentTarget);
+              router.push(`/search?q=${data.get("search")}`);
+            }}
+          >
             <div className="relative flex-1">
               <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search parts by name, brand, or model..."
                 className="w-full bg-secondary pl-9 "
+                name="search"
               />
             </div>
-            <Button variant={"secondary"} className="px-8">
+            <Button variant={"secondary"} className="px-8" type="submit">
               Search
             </Button>
           </form>
@@ -37,7 +108,9 @@ export default function Home() {
       {/* Popular Categories */}
       <section className="container py-16">
         <div className="flex items-center justify-between mb-8">
-          <h2 className="text-3xl font-bold tracking-tight">Popular Categories</h2>
+          <h2 className="text-3xl font-bold tracking-tight">
+            Popular Categories
+          </h2>
           <Button variant="ghost" className="hidden sm:flex">
             View All Categories <ChevronRight className="ml-2 h-4 w-4" />
           </Button>
@@ -53,7 +126,9 @@ export default function Home() {
                 {category.icon}
               </div>
               <h3 className="mb-2 font-semibold">{category.name}</h3>
-              <p className="text-sm text-muted-foreground">{category.description}</p>
+              <p className="text-sm text-muted-foreground">
+                {category.description}
+              </p>
               <ArrowRight className="absolute bottom-4 right-4 h-6 w-6 opacity-0 transition-opacity group-hover:opacity-100" />
             </Link>
           ))}
@@ -61,33 +136,46 @@ export default function Home() {
       </section>
 
       {/* Featured Products */}
-      <section className="border-t bg-muted/50">
+      <section className="border-t bg-muted/50 px-8">
         <div className="container py-16">
           <div className="flex items-center justify-between mb-8">
-            <h2 className="text-3xl font-bold tracking-tight">Featured Products</h2>
+            <h2 className="text-3xl font-bold tracking-tight">
+              Featured Products
+            </h2>
             <Button variant="ghost" className="hidden sm:flex">
               View All Products <ChevronRight className="ml-2 h-4 w-4" />
             </Button>
           </div>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {products.map((product) => (
-              <Card key={product.name} className="group overflow-hidden">
+            {featuredProducts.map((product) => (
+              <Card key={product._id} className="group overflow-hidden">
                 <CardContent className="p-0">
                   <div className="aspect-square relative">
                     <Image
-                      src={product.image || "/placeholder.svg"}
-                      alt={product.name}
+                      src={product.images[0] || "/placeholder.svg"}
+                      alt={product.title}
                       fill
                       className="object-cover transition-transform group-hover:scale-105"
                     />
-                    {product.badge && <Badge className="absolute right-2 top-2">{product.badge}</Badge>}
+                    {isWithin30Hours(product.createdAt)  && (
+                      <Badge className="absolute right-2 top-2">
+                        {"New Part"}
+                      </Badge>
+                    )}
                   </div>
                   <div className="p-4">
-                    <h3 className="font-semibold">{product.name}</h3>
-                    <p className="text-sm text-muted-foreground mb-3">{product.description}</p>
+                    <h3 className="font-semibold">{product.title}</h3>
+                    <p className="text-sm text-muted-foreground mb-3">
+                      {product.description}
+                    </p>
                     <div className="flex items-center justify-between">
                       <span className="font-semibold">${product.price}</span>
-                      <Button size="sm">Add to Cart</Button>
+                      <Button
+                        size="sm"
+                        onClick={() => window.open(`tel:${product.phone}`)}
+                      >
+                        Call Seller
+                      </Button>
                     </div>
                   </div>
                 </CardContent>
@@ -99,7 +187,9 @@ export default function Home() {
 
       {/* Why Choose Us */}
       <section className="container py-16">
-        <h2 className="text-3xl font-bold tracking-tight text-center mb-12">Why Choose Sparely</h2>
+        <h2 className="text-3xl font-bold tracking-tight text-center mb-12">
+          Why Choose Sparely
+        </h2>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((feature) => (
             <div key={feature.name} className="text-center">
@@ -107,7 +197,9 @@ export default function Home() {
                 {feature.icon}
               </div>
               <h3 className="mb-2 font-semibold">{feature.name}</h3>
-              <p className="text-sm text-muted-foreground">{feature.description}</p>
+              <p className="text-sm text-muted-foreground">
+                {feature.description}
+              </p>
             </div>
           ))}
         </div>
@@ -131,64 +223,35 @@ export default function Home() {
         </div>
       </section> */}
     </main>
-  )
+  );
 }
 
 const categories = [
   {
     name: "Engine Parts",
     description: "Essential components for your engine's performance",
-    href: "/categories/engine",
+    href: "/tags/engine",
     icon: <Car className="h-6 w-6" />,
   },
   {
     name: "Brake System",
     description: "High-quality brake pads, rotors, and calipers",
-    href: "/categories/brakes",
+    href: "/tags/brakes",
     icon: <Car className="h-6 w-6" />,
   },
   {
     name: "Transmission",
     description: "Automatic and manual transmission parts",
-    href: "/categories/transmission",
+    href: "/tags/transmission",
     icon: <Car className="h-6 w-6" />,
   },
   {
     name: "Suspension",
     description: "Shocks, struts, and suspension systems",
-    href: "/categories/suspension",
+    href: "/tags/suspension",
     icon: <Car className="h-6 w-6" />,
   },
-]
-
-const products = [
-  {
-    name: "Premium Oil Filter",
-    description: "High-performance oil filter for optimal engine protection",
-    price: 12.99,
-    image: "/placeholder.svg?height=400&width=400",
-    badge: "Best Seller",
-  },
-  {
-    name: "Brake Pad Set",
-    description: "Ceramic brake pads for superior stopping power",
-    price: 45.99,
-    image: "/placeholder.svg?height=400&width=400",
-  },
-  {
-    name: "Spark Plug Set",
-    description: "Iridium spark plugs for better fuel efficiency",
-    price: 28.99,
-    image: "/placeholder.svg?height=400&width=400",
-    badge: "New",
-  },
-  {
-    name: "Air Filter",
-    description: "High-flow air filter for improved performance",
-    price: 19.99,
-    image: "/placeholder.svg?height=400&width=400",
-  },
-]
+];
 
 const features = [
   {
@@ -211,5 +274,4 @@ const features = [
     description: "Hassle-free returns within 30 days",
     icon: <Package className="h-6 w-6 text-black" />,
   },
-]
-
+];

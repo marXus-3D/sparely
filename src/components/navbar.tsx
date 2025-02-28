@@ -192,7 +192,7 @@ export function Navbar() {
                   <NavigationMenuLink asChild>
                     <a
                       className="flex select-none items-center rounded-md bg-gradient-to-b from-muted/50 to-muted p-3 no-underline outline-none focus:shadow-md"
-                      href="/tags/all"
+                      href="/tags/*"
                     >
                       <ChevronDown className="mr-2 h-4 w-4" />
                       View All Tags

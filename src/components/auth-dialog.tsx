@@ -50,7 +50,7 @@ export function AuthDialog() {
         (async () => {
           try {
             const token = await usr.getIdToken();
-            const response = await fetch(`http://localhost:8080/api/users/${usr.uid}`, {
+            const response = await fetch(`https://sparely.onrender.com/api/users/${usr.uid}`, {
               headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${token}`,
@@ -99,7 +99,7 @@ export function AuthDialog() {
       const result = await signInWithPopup(auth, provider);
       if (result.user.metadata.creationTime == result.user.metadata.lastSignInTime) {
         const token = await result.user.getIdToken();
-        const response = await fetch("http://localhost:8080/api/users", {
+        const response = await fetch("https://sparely.onrender.com/api/users", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -157,7 +157,7 @@ export function AuthDialog() {
       );
       const name = formData.get("name") as string;
       const phone = isSeller ? (formData.get("phone") as string) : "";
-      const response = await fetch("http://localhost:8080/api/users", {
+      const response = await fetch("https://sparely.onrender.com/api/users", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

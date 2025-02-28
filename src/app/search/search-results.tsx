@@ -117,7 +117,7 @@ export default function SearchResults({
       const user = auth.currentUser;
       try {
         const res = await fetch(
-          `http://localhost:8080/api/parts/search/all?q=${searchParams.q}`,
+          `https://sparely.onrender.com/api/parts/search/all?q=${searchParams.q}`,
           {
             headers: {
               "Content-Type": "application/json",

@@ -46,7 +46,7 @@ export default function PartPage() {
           throw new Error("User not authenticated");
         }
         const res = await fetch(
-          `http://localhost:8080/api/parts/search/tags?tags=${id}`,
+          `https://sparely.onrender.com/api/parts/search/tags?tags=${id}`,
           {
             cache: "no-cache",
             headers: {

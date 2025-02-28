@@ -44,7 +44,7 @@ export default function PartPage() {
         if (!token || !user.uid) {
           throw new Error("User not authenticated");
         }
-        const res = await fetch(`http://localhost:8080/api/parts/${id}`, {
+        const res = await fetch(`https://sparely.onrender.com/api/parts/${id}`, {
           cache: "no-cache",
           headers: {
             "Content-Type": "application/json",

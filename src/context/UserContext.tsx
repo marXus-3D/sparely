@@ -34,7 +34,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
         (async () => {
           try {
             const token = await usr.getIdToken();
-            const response = await fetch(`http://localhost:8080/api/users/${usr.uid}`, {
+            const response = await fetch(`https://sparely.onrender.com/api/users/${usr.uid}`, {
               headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${token}`,

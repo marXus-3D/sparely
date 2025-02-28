@@ -182,7 +182,7 @@ export function ListPartForm() {
 
     try {
       const user = auth.currentUser;
-      const res = await fetch("http://localhost:8080/api/parts", {
+      const res = await fetch("https://sparely.onrender.com/api/parts", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

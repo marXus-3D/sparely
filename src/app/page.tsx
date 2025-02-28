@@ -48,7 +48,7 @@ export default function Home() {
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch("http://localhost:8080/api/parts/featured");
+        const res = await fetch("https://sparely.onrender.com/api/parts/featured");
         if (res.ok) {
           const data = await res.json();
           setFeaturedProducts(data);

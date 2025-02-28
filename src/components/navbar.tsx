@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Car,
@@ -37,6 +36,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUser } from "@/context/UserContext";
 import { auth } from "@/firebase-config";
+import Link from "next/link";
 
 export function Navbar() {
   const router = useRouter();
@@ -57,6 +57,7 @@ export function Navbar() {
       email: "",
       uid: "",
       isSeller: false,
+      phone: "",
     });
   };
 
@@ -82,7 +83,7 @@ export function Navbar() {
                 <div className="grid gap-3 p-4 md:w-[400px] lg:w-[500px] lg:grid-cols-[.75fr_1fr]">
                   <div className="grid gap-1">
                     <NavigationMenuLink asChild>
-                      <a
+                      <Link
                         className="flex h-full w-full select-none flex-col justify-end rounded-md bg-gradient-to-b from-muted/50 to-muted p-6 no-underline outline-none focus:shadow-md"
                         href="/products"
                       >
@@ -93,12 +94,12 @@ export function Navbar() {
                         <p className="text-sm leading-tight text-muted-foreground">
                           Check out our latest and most popular spare parts
                         </p>
-                      </a>
+                      </Link>
                     </NavigationMenuLink>
                   </div>
                   <div className="grid gap-2">
                     <NavigationMenuLink asChild>
-                      <a
+                      <Link
                         className="block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground"
                         href="/products/new"
                       >
@@ -108,10 +109,10 @@ export function Navbar() {
                         <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
                           Latest additions to our inventory
                         </p>
-                      </a>
+                      </Link>
                     </NavigationMenuLink>
                     <NavigationMenuLink asChild>
-                      <a
+                      <Link
                         className="block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground"
                         href="/products/best-sellers"
                       >
@@ -121,10 +122,10 @@ export function Navbar() {
                         <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
                           Our most popular spare parts
                         </p>
-                      </a>
+                      </Link>
                     </NavigationMenuLink>
                     <NavigationMenuLink asChild>
-                      <a
+                      <Link
                         className="block select-none space-y-1 rounded-md p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground"
                         href="/products/deals"
                       >
@@ -134,7 +135,7 @@ export function Navbar() {
                         <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">
                           Discounted parts and special offers
                         </p>
-                      </a>
+                      </Link>
                     </NavigationMenuLink>
                   </div>
                 </div>
@@ -145,58 +146,58 @@ export function Navbar() {
               <NavigationMenuContent>
                 <div className="grid w-[400px] gap-3 p-4 md:w-[500px] md:grid-cols-2">
                   <NavigationMenuLink asChild>
-                    <a
+                    <Link
                       className="flex select-none items-center rounded-md bg-gradient-to-b from-muted/50 to-muted p-3 no-underline outline-none focus:shadow-md"
                       href="/tags/engine"
                     >
                       <Tag className="mr-2 h-4 w-4" />
                       Engine Parts
-                    </a>
+                    </Link>
                   </NavigationMenuLink>
                   <NavigationMenuLink asChild>
-                    <a
+                    <Link
                       className="flex select-none items-center rounded-md bg-gradient-to-b from-muted/50 to-muted p-3 no-underline outline-none focus:shadow-md"
                       href="/tags/transmission"
                     >
                       <Tag className="mr-2 h-4 w-4" />
                       Transmission
-                    </a>
+                    </Link>
                   </NavigationMenuLink>
                   <NavigationMenuLink asChild>
-                    <a
+                    <Link
                       className="flex select-none items-center rounded-md bg-gradient-to-b from-muted/50 to-muted p-3 no-underline outline-none focus:shadow-md"
                       href="/tags/brakes"
                     >
                       <Tag className="mr-2 h-4 w-4" />
                       Brakes
-                    </a>
+                    </Link>
                   </NavigationMenuLink>
                   <NavigationMenuLink asChild>
-                    <a
+                    <Link
                       className="flex select-none items-center rounded-md bg-gradient-to-b from-muted/50 to-muted p-3 no-underline outline-none focus:shadow-md"
                       href="/tags/suspension"
                     >
                       <Tag className="mr-2 h-4 w-4" />
                       Suspension
-                    </a>
+                    </Link>
                   </NavigationMenuLink>
                   <NavigationMenuLink asChild>
-                    <a
+                    <Link
                       className="flex select-none items-center rounded-md bg-gradient-to-b from-muted/50 to-muted p-3 no-underline outline-none focus:shadow-md"
                       href="/tags/electrical"
                     >
                       <Tag className="mr-2 h-4 w-4" />
                       Electrical
-                    </a>
+                    </Link>
                   </NavigationMenuLink>
                   <NavigationMenuLink asChild>
-                    <a
+                    <Link
                       className="flex select-none items-center rounded-md bg-gradient-to-b from-muted/50 to-muted p-3 no-underline outline-none focus:shadow-md"
                       href="/tags/*"
                     >
                       <ChevronDown className="mr-2 h-4 w-4" />
                       View All Tags
-                    </a>
+                    </Link>
                   </NavigationMenuLink>
                 </div>
               </NavigationMenuContent>

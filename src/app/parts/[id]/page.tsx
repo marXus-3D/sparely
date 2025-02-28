@@ -34,6 +34,7 @@ export default function PartPage() {
   const router = useRouter();
   const [part, setPart] = useState<Part | null>(null);
   const [loading, setLoading] = useState(true);
+  const [similarParts, setSimilarParts] = useState<Part[]>([]);
 
   useEffect(() => {
     async function fetchPart() {
@@ -56,7 +57,8 @@ export default function PartPage() {
           return;
         }
         const data = await res.json();
-        setPart(data);
+        setPart(data.part);
+        setSimilarParts(data.similarParts);
       } catch (error) {
         console.error("Error loading part:", error);
       } finally {
@@ -71,7 +73,7 @@ export default function PartPage() {
 
   return (
     <div className="w-full flex justify-center items-center">
-      <PartDetails part={part} />
+      <PartDetails part={part} similarParts={similarParts}/>
     </div>
   );
 }

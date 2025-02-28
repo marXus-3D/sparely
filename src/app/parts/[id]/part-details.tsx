@@ -48,7 +48,7 @@ interface Part {
   compatibility: { make: string; models: string[] }[];
 }
 
-export function PartDetails({ part }: { part: Part }) {
+export function PartDetails({ part, similarParts }: { part: Part, similarParts: Part[] }) {
   const [selectedImage, setSelectedImage] = React.useState(0);
   const [selectedMake, setSelectedMake] = React.useState<string>("");
 
@@ -243,23 +243,23 @@ export function PartDetails({ part }: { part: Part }) {
       </div>
 
       {/* Similar Parts */}
-      {/* <div className="mt-16">
+      <div className="mt-16">
         <h2 className="mb-8 text-2xl font-bold">Similar Parts</h2>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {part.similarParts.map((similar) => (
-            <Card key={similar.id} className="overflow-hidden">
+          {similarParts.map((similar) => (
+            <Card key={similar._id} className="overflow-hidden">
               <CardContent className="p-0">
-                <Link href={`/parts/${similar.id}`}>
+                <Link href={`/parts/${similar._id}`}>
                   <div className="aspect-square relative">
                     <Image
-                      src={similar.image || "/placeholder.svg"}
-                      alt={similar.name}
+                      src={similar.images[0] || "/placeholder.svg"}
+                      alt={similar.title}
                       fill
                       className="object-cover transition-transform hover:scale-105"
                     />
                   </div>
                   <div className="p-4">
-                    <h3 className="font-semibold">{similar.name}</h3>
+                    <h3 className="font-semibold">{similar.title}</h3>
                     <div className="mt-2 space-y-2">
                       <div className="flex items-center justify-between">
                         <Badge variant="secondary">{similar.condition}</Badge>
@@ -278,7 +278,7 @@ export function PartDetails({ part }: { part: Part }) {
             </Card>
           ))}
         </div>
-      </div> */}
+      </div>
     </div>
   );
 }

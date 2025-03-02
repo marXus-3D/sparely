@@ -26,6 +26,7 @@ import {
 } from "firebase/auth";
 import { toast } from "sonner";
 import { Switch } from "./ui/switch";
+import Link  from "next/link";
 
 const Google = "/GoogleLogo.svg";
 
@@ -358,6 +359,12 @@ export function AuthDialog() {
                     onCheckedChange={(val) => setIsSeller(val)}
                   />
                 </div>
+
+                <Button className="text-center text-sm" variant={"link"} onClick={() => setIsOpen(false)}>
+                  <Link href="/terms">
+                    Terms & Conditions
+                  </Link>
+                </Button>
                 <Button className="w-full" type="submit" disabled={isLoading}>
                   {isLoading && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />

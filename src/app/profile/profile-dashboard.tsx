@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Image from "next/image"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -50,10 +50,17 @@ import {
 } from "lucide-react"
 
 export function ProfileDashboard() {
-  const router = useRouter()
-  const [activeTab, setActiveTab] = React.useState("listings")
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [activeTab, setActiveTab] = React.useState("listings");
   const [filterStatus, setFilterStatus] = React.useState("all")
   const [sortBy, setSortBy] = React.useState("newest")
+
+  React.useEffect(() => {
+    if (searchParams.get("tab") === "settings") {
+      setActiveTab("settings");
+    }
+  }, [searchParams]);
 
   // Filter listings based on status
   const filteredListings = React.useMemo(() => {

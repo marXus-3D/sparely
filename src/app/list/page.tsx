@@ -2,6 +2,7 @@ import { ListPartForm } from "./list-part-form"
 
 export default function SellPage() {
   return (
+    <div className="flex flex-col items-center justify-center w-full">
     <div className="container py-8">
       <div className="mx-auto max-w-3xl">
         <div className="mb-8 text-center">
@@ -10,6 +11,7 @@ export default function SellPage() {
         </div>
         <ListPartForm />
       </div>
+    </div>
     </div>
   )
 }

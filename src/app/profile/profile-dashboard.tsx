@@ -88,6 +88,7 @@ export function ProfileDashboard() {
     })
   }, [filteredListings, sortBy])
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleDeleteListing = (id: string) => {
     // In a real app, this would call an API to delete the listing
     toast.warning("Listing deleted",{
@@ -226,7 +227,7 @@ export function ProfileDashboard() {
               </Select>
             </div>
 
-            <Button onClick={() => router.push("/sell")}>
+            <Button onClick={() => router.push("/list")}>
               <Plus className="mr-2 h-4 w-4" />
               Add New Listing
             </Button>
@@ -355,7 +356,7 @@ export function ProfileDashboard() {
               <p className="mt-2 text-sm text-muted-foreground">
                 You don&apos;t have any {filterStatus !== "all" ? filterStatus : ""} listings yet.
               </p>
-              <Button className="mt-4" onClick={() => router.push("/sell")}>
+              <Button className="mt-4" onClick={() => router.push("/list")}>
                 <Plus className="mr-2 h-4 w-4" />
                 Create Your First Listing
               </Button>
@@ -375,13 +376,14 @@ export function ProfileDashboard() {
                 <Avatar className="h-24 w-24">
                   <AvatarImage src="/placeholder.svg?height=96&width=96" alt="Mike's Auto Parts" />
                   <AvatarFallback>MA</AvatarFallback>
+                  {/* TODO Use the user here */}
                 </Avatar>
                 <div className="space-y-2">
                   <div className="space-y-1">
                     <Label htmlFor="avatar">Profile Picture</Label>
-                    <Input id="avatar" type="file" />
+                    {/* <Input id="avatar" type="file" /> */}
                   </div>
-                  <p className="text-sm text-muted-foreground">JPG, GIF or PNG. Max size of 2MB.</p>
+                  {/* <p className="text-sm text-muted-foreground">JPG, GIF or PNG. Max size of 2MB.</p> */}
                 </div>
               </div>
 
@@ -394,7 +396,7 @@ export function ProfileDashboard() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="email">Email Address</Label>
-                  <Input id="email" type="email" defaultValue="mike@autoparts.com" />
+                  <Input id="email" type="email" defaultValue="mike@autoparts.com" disabled/>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="phone">Phone Number</Label>
@@ -404,14 +406,6 @@ export function ProfileDashboard() {
                   <Label htmlFor="location">Location</Label>
                   <Input id="location" defaultValue="Los Angeles, CA" />
                 </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="bio">About</Label>
-                <Input id="bio" defaultValue="Specializing in JDM performance parts since 2005" />
-                <p className="text-sm text-muted-foreground">
-                  Brief description for your profile. This will be displayed on your public profile.
-                </p>
               </div>
             </CardContent>
             <CardFooter className="flex justify-between">
@@ -447,54 +441,6 @@ export function ProfileDashboard() {
             <CardFooter>
               <Button className="ml-auto">Update Password</Button>
             </CardFooter>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Notification Preferences</CardTitle>
-              <CardDescription>Choose how you want to be notified</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <Label>Email Notifications</Label>
-                    <p className="text-sm text-muted-foreground">Receive emails about your account activity</p>
-                  </div>
-                  <div>
-                    <Select defaultValue="all">
-                      <SelectTrigger className="w-[180px]">
-                        <SelectValue placeholder="Select option" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All notifications</SelectItem>
-                        <SelectItem value="important">Important only</SelectItem>
-                        <SelectItem value="none">None</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <Separator />
-                <div className="flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <Label>SMS Notifications</Label>
-                    <p className="text-sm text-muted-foreground">Receive text messages for inquiries and offers</p>
-                  </div>
-                  <div>
-                    <Select defaultValue="important">
-                      <SelectTrigger className="w-[180px]">
-                        <SelectValue placeholder="Select option" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All notifications</SelectItem>
-                        <SelectItem value="important">Important only</SelectItem>
-                        <SelectItem value="none">None</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
           </Card>
 
           <Card className="border-destructive">
@@ -567,7 +513,7 @@ export function ProfileDashboard() {
                     <div className="col-span-2 text-right">Inquiries</div>
                     <div className="col-span-2 text-right">Conversion</div>
                   </div>
-                  {mockListings.slice(0, 5).map((listing, index) => (
+                  {mockListings.slice(0, 5).map((listing) => (
                     <div key={listing.id} className="grid grid-cols-12 gap-2 border-b p-4 last:border-0">
                       <div className="col-span-6 flex items-center gap-2">
                         <div className="relative h-10 w-10 overflow-hidden rounded">

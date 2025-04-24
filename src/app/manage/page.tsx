@@ -15,7 +15,7 @@ export default function ManageListingsPage() {
           <p className="mt-2 text-muted-foreground">View and manage all your part listings</p>
         </div>
         <Button asChild>
-          <Link href="/sell">
+          <Link href="/list">
             <Plus className="mr-2 h-4 w-4" />
             Add New Listing
           </Link>

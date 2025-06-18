@@ -156,6 +156,7 @@ export default function Home() {
                       alt={product.title}
                       fill
                       className="object-cover transition-transform group-hover:scale-105"
+                      unoptimized
                     />
                     {isWithin30Hours(product.createdAt)  && (
                       <Badge className="absolute right-2 top-2">

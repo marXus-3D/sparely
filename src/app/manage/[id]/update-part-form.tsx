@@ -3,12 +3,13 @@
 import * as React from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -28,7 +29,6 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -44,29 +44,32 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Camera, Clock, Loader2, Save, Trash, X } from "lucide-react";
 import { toast } from "sonner";
+import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { auth } from "@/firebase-config";
 
+// Define a comprehensive Part type
 interface Part {
-  id: string;
+  _id: string;
   title: string;
   condition: string;
+  images: string[];
   category: string;
-  price: string;
+  price: number;
   description: string;
   make: string;
   model: string;
-  year: string;
+  year: number;
   location: string;
   phone: string;
   status: string;
-  images: string[];
-  specifications: Array<{ name: string; value: string }>;
+  specifications: { name: string; value: string }[];
   features: string[];
-  compatibility: Array<{
+  compatibility: {
     make: string;
     model: string;
     yearFrom: string;
     yearTo: string;
-  }>;
+  }[];
   createdAt: string;
   updatedAt: string;
 }
@@ -79,7 +82,7 @@ const formSchema = z.object({
   description: z.string().min(50, "Description must be at least 50 characters"),
   make: z.string().min(1, "Please select a make"),
   model: z.string().min(1, "Please select a model"),
-  year: z.string().min(1, "Please select a year"),
+  year: z.string().min(4, "Please select a year"),
   location: z.string().min(1, "Please enter your location"),
   phone: z.string().min(10, "Please enter a valid phone number"),
   status: z.string(),
@@ -122,11 +125,11 @@ export function UpdatePartForm({ part }: { part: Part }) {
       title: part.title,
       condition: part.condition,
       category: part.category,
-      price: part.price,
+      price: String(part.price),
       description: part.description,
       make: part.make,
       model: part.model,
-      year: part.year,
+      year: String(part.year),
       location: part.location,
       phone: part.phone,
       status: part.status,
@@ -136,35 +139,27 @@ export function UpdatePartForm({ part }: { part: Part }) {
     },
   });
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    setSaving(true);
-
-    // Simulate API call
-    setTimeout(() => {
-      console.log({ ...values, images });
-      setSaving(false);
-      toast("Listing updated", {
-        description: "Your part listing has been updated successfully.",
-        action: {
-          label: "View listing",
-          onClick: () => router.push(`/parts/${part.id}`),
-        },
-      });
-    }, 1500);
-  };
-
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const files = event.target.files;
     if (files) {
       setUploading(true);
-      // Simulate upload delay
-      setTimeout(() => {
-        const newImages = Array.from(files).map((file) =>
-          URL.createObjectURL(file)
-        );
-        setImages([...images, ...newImages]);
+      const storage = getStorage();
+      try {
+        const uploadPromises = Array.from(files).map(async (file) => {
+          const storageRef = ref(storage, `parts/${file.name}_${Date.now()}`);
+          await uploadBytes(storageRef, file);
+          return await getDownloadURL(storageRef);
+        });
+        const urls = await Promise.all(uploadPromises);
+        setImages((prev) => [...prev, ...urls]);
+      } catch (error) {
+        console.error("Upload error:", error);
+        toast.error("Image upload failed.");
+      } finally {
         setUploading(false);
-      }, 1500);
+      }
     }
   };
 
@@ -172,21 +167,88 @@ export function UpdatePartForm({ part }: { part: Part }) {
     setImages(images.filter((_, i) => i !== index));
   };
 
-  const handleDelete = () => {
-    // Simulate API call
-    setTimeout(() => {
-      router.push("/manage");
-      toast.error("Listing deleted", {
-        description: "Your part listing has been deleted.",
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    setSaving(true);
+    toast.info("Saving changes...");
+
+    const payload = {
+      ...values,
+      images,
+      price: Number(values.price),
+      year: Number(values.year),
+    };
+
+    try {
+      const user = auth.currentUser;
+      if (!user) throw new Error("You must be logged in to update a part.");
+      const token = await user.getIdToken();
+
+      const res = await fetch(
+        `https://sparely.onrender.com/api/parts/${part._id}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            uid: user.uid,
+          },
+          body: JSON.stringify(payload),
+        }
+      );
+
+      if (!res.ok) {
+        throw new Error(await res.text());
+      }
+
+      toast.success("Part updated successfully!");
+      router.refresh(); // Refresh server components
+    } catch (error) {
+      console.error("Error updating part:", error);
+      toast.error("Failed to update part.", {
+        description: (error as Error).message,
       });
-    }, 1000);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    toast.info("Deleting part...");
+    try {
+      const user = auth.currentUser;
+      if (!user) throw new Error("You must be logged in to delete a part.");
+      const token = await user.getIdToken();
+
+      const res = await fetch(
+        `https://sparely.onrender.com/api/parts/${part._id}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            uid: user.uid,
+          },
+        }
+      );
+
+      if (!res.ok) {
+        throw new Error(await res.text());
+      }
+
+      toast.success("Part deleted successfully!");
+      router.push("/profile"); // Redirect to profile page after deletion
+    } catch (error) {
+      console.error("Error deleting part:", error);
+      toast.error("Failed to delete part.", {
+        description: (error as Error).message,
+      });
+    }
   };
 
   return (
     <div className="space-y-8">
       <Card>
         <CardContent className="p-6">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
                 <Clock className="h-5 w-5 text-muted-foreground" />
@@ -259,8 +321,11 @@ export function UpdatePartForm({ part }: { part: Part }) {
         </TabsList>
 
         <Form {...form}>
-          <form className="space-y-8 pt-6">
-            <TabsContent value="details" className="space-y-6">
+          <form
+            className="space-y-8 pt-6"
+            onSubmit={(e) => e.preventDefault()}
+          >
+            <TabsContent value="details" className="mt-0 space-y-6">
               <div className="grid gap-6">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="status">Listing Status</Label>
@@ -516,7 +581,7 @@ export function UpdatePartForm({ part }: { part: Part }) {
               </div>
             </TabsContent>
 
-            <TabsContent value="images" className="space-y-6">
+            <TabsContent value="images" className="mt-0 space-y-6">
               <div className="grid gap-4">
                 <div
                   className={cn(
@@ -556,6 +621,7 @@ export function UpdatePartForm({ part }: { part: Part }) {
                           alt={`Part image ${index + 1}`}
                           fill
                           className="rounded-lg object-cover"
+                          unoptimized
                         />
                         <Button
                           type="button"
@@ -584,7 +650,7 @@ export function UpdatePartForm({ part }: { part: Part }) {
               </div>
             </TabsContent>
 
-            <TabsContent value="specs" className="space-y-6">
+            <TabsContent value="specs" className="mt-0 space-y-6">
               <div className="space-y-6">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
@@ -707,11 +773,11 @@ export function UpdatePartForm({ part }: { part: Part }) {
               </div>
             </TabsContent>
 
-            <TabsContent value="compatibility" className="space-y-6">
+            <TabsContent value="compatibility" className="mt-0 space-y-6">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <Label>Vehicle Compatibility</Label>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Select
                       value={newCompatibility.make}
                       onValueChange={(value) =>
@@ -873,13 +939,13 @@ export function UpdatePartForm({ part }: { part: Part }) {
                       key={index}
                       className="flex items-center justify-between rounded-lg border p-2"
                     >
-                      <div className="grid grid-cols-4 gap-4">
+                      <div className="grid grid-cols-3 gap-4">
                         <span className="font-medium capitalize">
                           {comp.make}
                         </span>
                         <span className="capitalize">{comp.model}</span>
                         <span>
-                          {comp.yearFrom} - {comp.yearTo}
+                          ({comp.yearFrom} - {comp.yearTo})
                         </span>
                       </div>
                       <Button
@@ -887,7 +953,8 @@ export function UpdatePartForm({ part }: { part: Part }) {
                         variant="ghost"
                         size="sm"
                         onClick={() => {
-                          const compatibility = form.getValues("compatibility");
+                          const compatibility =
+                            form.getValues("compatibility");
                           compatibility.splice(index, 1);
                           form.setValue("compatibility", compatibility);
                         }}
@@ -902,22 +969,6 @@ export function UpdatePartForm({ part }: { part: Part }) {
           </form>
         </Form>
       </Tabs>
-
-      <div className="flex justify-end">
-        <Button onClick={form.handleSubmit(onSubmit)} disabled={saving}>
-          {saving ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Saving...
-            </>
-          ) : (
-            <>
-              <Save className="mr-2 h-4 w-4" />
-              Save Changes
-            </>
-          )}
-        </Button>
-      </div>
     </div>
   );
 }

@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { FeaturedProductCard } from "@/components/featured-product-card";
 
+export const dynamic = "force-dynamic";
+
 interface Part {
   _id: string;
   title: string;

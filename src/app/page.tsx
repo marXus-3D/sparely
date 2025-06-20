@@ -1,11 +1,6 @@
-"use client";
-
 import Link from "next/link";
-import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import {
   ArrowRight,
   Car,
@@ -16,8 +11,7 @@ import {
   ShieldCheck,
   Truck,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { FeaturedProductCard } from "@/components/featured-product-card";
 
 interface Part {
   _id: string;
@@ -41,33 +35,24 @@ interface Part {
   compatibility: { make: string; models: string[] }[];
 }
 
-export default function Home() {
-  const router = useRouter();
-  const [featuredProducts, setFeaturedProducts] = useState<Part[]>([]);
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const res = await fetch("https://sparely.onrender.com/api/parts/featured");
-        if (res.ok) {
-          const data = await res.json();
-          setFeaturedProducts(data);
-        } else {
-          console.error("Error fetching featured parts:", res.statusText);
-        }
-      } catch (error) {
-        console.error("Error fetching featured parts:", error);
-      }
-    })();
-  }, []);
-
-  function isWithin30Hours(dateString: string): boolean {
-    const inputDate = new Date(dateString);
-    const now = new Date();
-    const diffInMs = Math.abs(now.getTime() - inputDate.getTime());
-    const thirtyHoursInMs = 30 * 60 * 60 * 1000; // 30 hours in milliseconds
-    return diffInMs < thirtyHoursInMs;
+async function getFeaturedProducts(): Promise<Part[]> {
+  try {
+    const res = await fetch("https://sparely.onrender.com/api/parts/featured", {
+      cache: "no-store", // Use 'no-store' for dynamic data or revalidate for periodic updates
+    });
+    if (res.ok) {
+      return res.json();
+    }
+    console.error("Error fetching featured parts:", res.statusText);
+    return [];
+  } catch (error) {
+    console.error("Error fetching featured parts:", error);
+    return [];
+  }
 }
+
+export default async function Home() {
+  const featuredProducts = await getFeaturedProducts();
 
   return (
     <main className="flex-1 flex flex-col items-center justify-center">
@@ -83,19 +68,16 @@ export default function Home() {
             delivery and expert support.
           </p>
           <form
+            action="/search"
+            method="GET"
             className="flex w-full max-w-lg gap-2 p-1"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const data = new FormData(e.currentTarget);
-              router.push(`/search?q=${data.get("search")}`);
-            }}
           >
             <div className="relative flex-1">
               <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search parts by name, brand, or model..."
                 className="w-full bg-secondary pl-9 "
-                name="search"
+                name="q"
               />
             </div>
             <Button variant={"secondary"} className="px-8" type="submit">
@@ -148,39 +130,7 @@ export default function Home() {
           </div>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {featuredProducts.map((product) => (
-              <Card key={product._id} className="group overflow-hidden">
-                <CardContent className="p-0">
-                  <div className="aspect-square relative">
-                    <Image
-                      src={product.images[0] || "/placeholder.svg"}
-                      alt={product.title}
-                      fill
-                      className="object-cover transition-transform group-hover:scale-105"
-                      unoptimized
-                    />
-                    {isWithin30Hours(product.createdAt)  && (
-                      <Badge className="absolute right-2 top-2">
-                        {"New Part"}
-                      </Badge>
-                    )}
-                  </div>
-                  <div className="p-4">
-                    <h3 className="font-semibold">{product.title}</h3>
-                    <p className="text-sm text-muted-foreground mb-3">
-                      {product.description}
-                    </p>
-                    <div className="flex items-center justify-between">
-                      <span className="font-semibold">${product.price}</span>
-                      <Button
-                        size="sm"
-                        onClick={() => window.open(`tel:${product.phone}`)}
-                      >
-                        Call Seller
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+              <FeaturedProductCard key={product._id} product={product} />
             ))}
           </div>
         </div>

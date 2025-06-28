@@ -33,7 +33,7 @@ export function FeaturedProductCard({ product }: { product: Part }) {
             alt={product.title}
             fill
             className="object-cover transition-transform group-hover:scale-105"
-            unoptimized
+            unoptimized={product.images[0]?.includes("placehold")}
           />
           {isWithin30Hours(product.createdAt) && (
             <Badge className="absolute right-2 top-2">{"New Part"}</Badge>

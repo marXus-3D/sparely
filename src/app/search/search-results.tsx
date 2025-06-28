@@ -286,6 +286,7 @@ export default function SearchResults({
                         alt={product.title}
                         fill
                         className="object-cover transition-transform group-hover:scale-105"
+                        unoptimized={product.images[0]?.includes("placehold")}
                       />
                       {/* {product.badge && <Badge className="absolute right-2 top-2">{product.badge}</Badge>} */}
                     </div>

@@ -271,6 +271,7 @@ export function ListPartForm() {
                           alt={`Part image ${index + 1}`}
                           fill
                           className="rounded-lg object-cover"
+                          unoptimized={image.includes("placehold")}
                         />
                         <Button
                           type="button"
@@ -840,6 +841,7 @@ export function ListPartForm() {
                       alt="Primary part image"
                       fill
                       className="rounded-lg object-cover"
+                      unoptimized={images[0]?.includes("placehold")}
                     />
                   </div>
                   {images.length > 1 && (
@@ -851,6 +853,7 @@ export function ListPartForm() {
                             alt={`Part image ${index + 2}`}
                             fill
                             className="rounded-lg object-cover"
+                            unoptimized={image.includes("placehold")}
                           />
                         </div>
                       ))}

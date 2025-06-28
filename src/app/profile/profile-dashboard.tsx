@@ -243,6 +243,7 @@ export function ProfileDashboard() {
                       alt={listing.title}
                       fill
                       className="object-cover"
+                      unoptimized={listing.image.includes("placehold")}
                     />
                     <div className="absolute right-2 top-2">
                       <Badge
@@ -522,6 +523,7 @@ export function ProfileDashboard() {
                             alt={listing.title}
                             fill
                             className="object-cover"
+                            unoptimized={listing.image.includes("placehold")}
                           />
                         </div>
                         <div className="line-clamp-1">{listing.title}</div>

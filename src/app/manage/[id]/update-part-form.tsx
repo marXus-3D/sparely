@@ -621,7 +621,7 @@ export function UpdatePartForm({ part }: { part: Part }) {
                           alt={`Part image ${index + 1}`}
                           fill
                           className="rounded-lg object-cover"
-                          unoptimized
+                          unoptimized={image.includes("placehold")}
                         />
                         <Button
                           type="button"

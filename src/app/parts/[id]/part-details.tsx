@@ -70,6 +70,7 @@ export function PartDetails({ part, similarParts }: { part: Part, similarParts: 
                   alt={part.title}
                   fill
                   className="object-cover"
+                  unoptimized={part.images[selectedImage].includes("placehold")}
                 />
               </div>
             </DialogTrigger>
@@ -84,6 +85,7 @@ export function PartDetails({ part, similarParts }: { part: Part, similarParts: 
                   alt={part.title}
                   fill
                   className="object-contain"
+                  unoptimized={part.images[selectedImage].includes("placehold")}
                 />
               </div>
             </DialogContent>
@@ -102,6 +104,7 @@ export function PartDetails({ part, similarParts }: { part: Part, similarParts: 
                   alt={`${part.title} ${i + 1}`}
                   fill
                   className="object-cover"
+                  unoptimized={image.includes("placehold")}
                 />
               </button>
             ))}
@@ -256,6 +259,7 @@ export function PartDetails({ part, similarParts }: { part: Part, similarParts: 
                       alt={similar.title}
                       fill
                       className="object-cover transition-transform hover:scale-105"
+                      unoptimized={similar.images[0].includes("placehold")}
                     />
                   </div>
                   <div className="p-4">

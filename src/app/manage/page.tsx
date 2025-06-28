@@ -91,7 +91,7 @@ function ListingCard({ listing }: { listing: Listing }) {
   return (
     <Card className="overflow-hidden">
       <div className="relative aspect-video">
-        <Image src={listing.image || "/placeholder.svg"} alt={listing.title} fill className="object-cover" />
+        <Image src={listing.image || "/placeholder.svg"} alt={listing.title} fill className="object-cover" unoptimized={listing.image.includes("placehold")}/>
         <div className="absolute right-2 top-2">
           <Badge
             className={

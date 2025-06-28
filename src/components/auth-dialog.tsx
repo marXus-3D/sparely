@@ -28,8 +28,6 @@ import { toast } from "sonner";
 import { Switch } from "./ui/switch";
 import Link  from "next/link";
 
-const Google = "/GoogleLogo.svg";
-
 export function AuthDialog() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -214,7 +212,7 @@ export function AuthDialog() {
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
                   <Image
-                    src={Google}
+                    src={'/Googlelogo.svg'}
                     alt="Google Logo"
                     width={16}
                     height={16}
@@ -279,7 +277,7 @@ export function AuthDialog() {
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
                   <Image
-                    src={Google}
+                    src={'/Googlelogo.svg'}
                     alt="Google Logo"
                     width={16}
                     height={16}
